@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><script>/* 전시용 도우미: 격리된 창에서 저장소와 알림창이 없어도 동작하게 하고, 누른 횟수만 바깥에 알려요 */
+(()=>{const mk=()=>{const m=new Map();return{getItem:k=>m.has(k+'')?m.get(k+''):null,setItem:(k,v)=>{m.set(k+'',v+'')},removeItem:k=>{m.delete(k+'')},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}};
+for(const n of['localStorage','sessionStorage']){try{window[n].length}catch{try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch{}}}
+/* 바깥으로 나가는 길을 막음: 새 창, 외부 링크, 외부 설문 전송 */
+window.open=()=>null;const out=u=>{try{return/^(https?|intent):/.test(new URL(u,document.baseURI).href)}catch{return false}};
+addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(a&&out(a.href)&&!(a.getAttribute('href')||'').startsWith('#'))e.preventDefault()});
+addEventListener('submit',e=>{if(e.target.getAttribute?.('action'))e.preventDefault()});
+const F=window.fetch;window.fetch=(u,o)=>(o?.method||u?.method||'GET').toUpperCase()==='GET'?F.call(window,u,o):o?.mode==='no-cors'?Promise.resolve(new Response(null,{status:200})):Promise.reject(new TypeError('offline'));
+try{Navigator.prototype.sendBeacon=()=>true}catch{}
+if(window.parent!==window){window.confirm=()=>true;window.alert=()=>{};const P=(k,s)=>parent.postMessage({uxshow:k,s},'*');window.__sig=n=>P('ev',['#'+n]);window.__ev=s=>P('ev',['~'+s]);
+const lab=t=>{let o='',e=t;for(let i=0;e&&e!==document.body&&i<8;i++,e=e.parentElement){if(!e.getAttribute)break;o+=' '+[e.id,e.getAttribute('aria-label'),e.getAttribute('title'),...Object.values(e.dataset||{})].filter(Boolean).join(' ');if(e.matches('button,a,[role=button],[data-a],[data-act],[data-open],[data-app]')){o+=' '+(e.innerText||'').slice(0,60).replace(/\s+/g,' ');break}if(!i)o+=' '+(e.innerText||'').slice(0,40).replace(/\s+/g,' ')}return '@'+o.slice(0,300)};
+addEventListener('pointerdown',()=>P('tap'),true);addEventListener('click',e=>e.isTrusted&&P('ev',[lab(e.target)]),true);
+let old=null,tm=0,bs=0;const scan=()=>{tm=0;bs=performance.now();const now=new Set(),add=[],W=innerWidth,H=innerHeight,go=r=>{const w=document.createTreeWalker(r,5);for(let n;n=w.nextNode();){if(n.nodeType===1){if(n.shadowRoot)go(n.shadowRoot);continue}const s=n.data.trim();if(s.length<2||now.has(s))continue;const p=n.parentElement;if(!p||/^(SCRIPT|STYLE)$/.test(p.tagName)||!p.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;const b=p.getBoundingClientRect();if(b.bottom<0||b.right<0||b.top>H||b.left>W||!b.width)continue;now.add(s);if(old&&!old.has(s))add.push(s.slice(0,160))}};if(document.body)go(document.body);old=now;if(add.length)P('ev',add.slice(0,200))};
+const ask=()=>{if(!tm)tm=setTimeout(scan,Math.max(160,400-(performance.now()-bs)))};
+addEventListener('DOMContentLoaded',()=>{scan();new MutationObserver(ask).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden']});document.addEventListener('transitionend',ask,true)});
+addEventListener('message',e=>{if(e.data?.uxshow&&e.source!==parent)parent.postMessage(e.data,'*')})}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>amor prototype</title>
+<meta name="claude:search" content="상처 경과 사진 앱 ‘amor’의 인터랙티브 프로토타입(시뮬레이션). 폰 홈 화면에서 앱을 누르면 바로 카메라가 열린다. 카메라가 환자 팔찌와 상처를 알아보고, 상처가 지난번 윤곽 점선 안에 오게 환자 팔을 돌려 자세만 맞추면 저절로 찍힌다. 삐뚤게 찍힌 사진은 AI가 지난 사진과 같은 구도로 맞추고, 사진 줄을 넘기며 같은 자리에서 날짜별로 비교하고 면적 변화율을 본다. 카메라 오른쪽 아래 버튼으로 병동 환자 목록을 열면 환자가 앞에 없어도 환자별 사진첩을 볼 수 있다. 주치의에게 보고를 보내면 의사 폰으로 바꿔 답장(그대로 유지 · 처방 바꿀게요 · 직접 볼게요)과 덧붙일 말을 보낼 수 있다. 사진첩에서는 원본과 정렬된 사진을 바꿔 볼 수 있다. AI 정렬과 측정은 실제 영상 인식이 아니라 그려 둔 장면 위의 계산이고, 화면을 끄는 동작은 간호사가 환자 팔을 바로 놓는 동작을 대신하며, 환자와 의료진은 모두 가상이다. 카메라·갤러리 UX 디자인 기말 과제.">
+<meta name="theme-color" content="#0F2B3D">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+/* 계획 — 카메라가 앱의 첫 화면이다. 갤러리(병동 환자 목록 → 사진첩 → 사진) · 보고 · 의사 화면은 카메라에서 한 걸음씩 들어간다.
+   무대: 차분한 쿨 그레이(다크에서는 딥 네이비) 위에 폰 한 대. 폰 위의 막대는 프로토타입 조작(누구의 폰인지 · 시뮬레이션 안내 · 처음부터)이고 앱 화면이 아니다.
+   폰 안: 사진을 보는 화면(카메라 · 뷰어)은 검정, 숫자와 버튼이 놓이는 면은 흰색. 강조색은 아쿠아 하나, 버튼은 네이비.
+   상징: 날짜별 상처 윤곽선이 나이테처럼 겹친 무늬. 점선 = 지난번, 실선 = 이번. 이 규칙을 카메라 · 뷰어 · 로고가 함께 쓴다. */
+:root{
+  --stage:#E8EDF1; --stage-glow:#FFFFFF; --s-ink:#0F2230; --s-ink2:#4C5C69; --s-ink3:#7A8995; --s-line:#C9D4DC; --s-card:#FFFFFF; --s-accent:#0A7A70; --s-on:#0F2B3D; --s-on-ink:#FFFFFF;
+  --bg:#F2F4F6; --ink:#101A22; --ink2:#55626E; --ink3:#8A96A1; --line:#E3E8EC;
+  --navy:#0F2B3D; --aqua:#14B8A6; --aqua-d:#0A7A70; --aqua-l:#D8F3EF; --cam:#5BF0DC; --amber:#FFC247;
+  --hosp:linear-gradient(160deg,#1DB47C,#07895A); --lav:#E7E1F8; --bad:#C2372F;
+  --kr:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --num:"Outfit","Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --ease:cubic-bezier(.2,.85,.25,1);
+  --H:844px; --sb:50px; --home:22px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--stage:#0A1821;--stage-glow:#15384A;--s-ink:#EAF1F5;--s-ink2:#A9B8C3;--s-ink3:#7B8C98;--s-line:#254050;--s-card:#11232E;--s-accent:#5BF0DC;--s-on:#EAF1F5;--s-on-ink:#0A1821;color-scheme:dark}}
+:root[data-theme="dark"]{--stage:#0A1821;--stage-glow:#15384A;--s-ink:#EAF1F5;--s-ink2:#A9B8C3;--s-ink3:#7B8C98;--s-line:#254050;--s-card:#11232E;--s-accent:#5BF0DC;--s-on:#EAF1F5;--s-on-ink:#0A1821;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;touch-action:manipulation}
+body{background:var(--stage);font-family:var(--kr);color:var(--s-ink);overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:break-word;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;text-align:inherit}
+button:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+button:disabled{cursor:default}
+svg{display:block}
+h1,h2,h3,p,ul,ol,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ── 무대와 안내 패널 ── */
+#stage{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;gap:72px;padding:20px 24px;overflow:hidden;
+  background:radial-gradient(880px 660px at 66% 46%,var(--stage-glow),transparent 68%),var(--stage)}
+.stage-rings{position:absolute;left:50%;top:50%;width:1500px;height:1500px;margin:-750px 0 0 -560px;pointer-events:none;color:var(--s-line)}
+#side{position:relative;z-index:1;width:324px;flex:none;display:flex;flex-direction:column;gap:26px}
+.s-brand{display:flex;align-items:center;gap:12px}
+.s-mark{width:46px;height:46px;border-radius:13px;overflow:hidden;flex:none;background:var(--hosp)}
+.s-brand b{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.s-brand b i{font:600 21px/1.1 var(--num);font-style:normal;letter-spacing:0;color:var(--s-accent)}
+.s-brand small{display:block;font-size:12.5px;color:var(--s-ink3);margin-top:1px}
+.nav{display:flex;flex-direction:column;gap:4px;min-height:267px}
+.nav li{display:grid;grid-template-columns:28px 1fr;column-gap:14px;align-items:center;padding:9px 12px;border-radius:15px;color:var(--s-ink3);transition:background-color .2s,color .2s}
+.nav li i{align-self:start;position:relative;width:28px;height:28px;border-radius:14px;border:1.5px solid var(--s-line);display:grid;place-items:center;font:600 13.5px var(--num);font-style:normal}
+.nav li b{font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:28px}
+.nav li span{grid-column:2;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .24s var(--ease),opacity .2s}
+.nav li span em{overflow:hidden;font-style:normal;font-size:13.5px;line-height:21px;letter-spacing:-.01em;color:var(--s-ink2);white-space:nowrap}
+.nav li.cur{background:var(--s-card);color:var(--s-ink);box-shadow:0 0 0 1px var(--s-line)}
+.nav li.cur span{grid-template-rows:1fr;opacity:1}
+.nav li.cur i{border-color:var(--s-on);background:var(--s-on);color:var(--s-on-ink)}
+.nav li.done{color:var(--s-ink2)}
+.nav li.done i{border-color:var(--s-accent);background:var(--s-accent);color:transparent}
+.nav li.done i::after{content:"";position:absolute;left:10px;top:5px;width:5px;height:11px;border:solid var(--s-on-ink);border-width:0 2px 2px 0;transform:rotate(42deg)}
+.sim-pop b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.01em;color:var(--s-ink)}
+.sim-pop ul{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.sim-pop li{position:relative;padding-left:12px;font-size:12.5px;line-height:1.5;color:var(--s-ink2)}
+.sim-pop li::before{content:"";position:absolute;left:1px;top:.62em;width:4px;height:4px;border-radius:2px;background:var(--s-ink3)}
+body.embedded #side,body.embedded .stage-rings,body.noside #side{display:none}
+
+/* ── 프로토타입 막대(폰 바깥): 누구의 폰인지 바꾸고, 처음으로 되돌린다 ── */
+#deviceWrap{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;align-items:center}
+#proto{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;margin-bottom:12px}
+.who{display:flex;gap:2px;padding:3px;border-radius:20px;background:var(--s-card);box-shadow:0 0 0 1px var(--s-line)}
+.who button{position:relative;height:34px;padding:0 15px;border-radius:17px;font-size:13.5px;font-weight:650;color:var(--s-ink2);white-space:nowrap;transition:background-color .2s,color .2s,opacity .2s}
+.who button.on{background:var(--s-on);color:var(--s-on-ink)}
+.who button:disabled{opacity:.42}
+.who button.new::after{content:"1";position:absolute;z-index:1;right:-9px;top:-8px;width:22px;height:22px;border-radius:11px;background:#E5282E;color:#fff;font:700 13px/22px var(--num);text-align:center;box-shadow:0 0 0 2.5px var(--stage);animation:popIn .32s var(--ease) both;pointer-events:none}
+.who button.new::before{content:"";position:absolute;top:-2px;right:-2px;bottom:-2px;left:-2px;border-radius:19px;border:2px solid var(--s-accent);animation:pulse 1.7s ease-out infinite;pointer-events:none}
+.p-sim{display:flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 9px;border-radius:17px;font-size:13px;font-weight:600;color:var(--s-ink2);white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--s-line);transition:background-color .15s,color .15s,transform .14s}
+.p-sim svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.p-sim.on{background:var(--s-card);color:var(--s-ink)}
+.p-sim.nudge{color:var(--s-ink);box-shadow:inset 0 0 0 1.5px var(--s-accent)}
+.p-sim.nudge svg{animation:nudge 1.4s ease-in-out infinite;color:var(--s-accent)}
+@keyframes nudge{50%{transform:scale(1.25)}}
+.p-sim:active{transform:scale(.95)}
+.sim-pop{position:absolute;z-index:6;top:46px;left:0;right:0;margin:0 auto;width:min(352px,calc(100% - 16px));padding:14px 16px 15px;border-radius:18px;background:var(--s-card);box-shadow:0 0 0 1px var(--s-line),0 18px 44px -12px rgba(6,18,28,.5);animation:riseIn .22s var(--ease) both}
+.sim-pop[hidden]{display:none}
+.p-reset{height:34px;padding:0 12px;border-radius:17px;font-size:13px;font-weight:600;color:var(--s-ink3);white-space:nowrap;transition:color .15s,transform .14s}
+.p-reset:hover{color:var(--s-ink)}
+.p-reset:active{transform:scale(.95)}
+body.embedded #stage{padding:0;gap:0;background:#000;align-items:flex-start}
+body.embedded #deviceWrap{width:100%}
+body.embedded #proto{width:100%;margin:0;padding:0 8px;justify-content:space-between;background:#000;
+  --s-card:#1D1D20;--s-line:#2E2E33;--s-ink:#fff;--s-ink2:#A6A6AE;--s-ink3:#8E8E96;--s-on:#fff;--s-on-ink:#000;--s-accent:#5BF0DC}
+body.embedded .who button{height:30px;padding:0 13px;font-size:13px}
+body.embedded .who button.new::after{right:-8px;top:-3px;width:19px;height:19px;font-size:12px;line-height:19px;box-shadow:0 0 0 2px #000}
+body.embedded .p-sim{height:30px;padding:0 10px 0 8px;font-size:12.5px}
+body.embedded .sim-pop{top:44px;--s-card:#1D1D20;--s-line:#3A3A40;--s-ink:#fff;--s-ink2:#C8C8D0;--s-ink3:#8E8E96}
+body.embedded .screen{border-radius:0}
+body.embedded .island,body.embedded #statusbar{display:none}
+
+/* ── 폰 ── */
+#devBox{position:relative;flex:none}
+#device{position:absolute;left:0;top:0;transform-origin:0 0}
+#device.framed{padding:12px;border-radius:60px;background:#0A0A0C;box-shadow:inset 0 0 0 2px #303136,0 0 0 1px #000,0 46px 90px -34px rgba(6,18,28,.6),0 18px 36px -18px rgba(6,18,28,.4);transition:background-color .3s,box-shadow .3s}
+#device.framed.doc{background:#4A4947;box-shadow:inset 0 0 0 2px #6B6A67,0 0 0 1px #1c1c1c,0 46px 90px -34px rgba(6,18,28,.6),0 18px 36px -18px rgba(6,18,28,.4)}
+.screen{position:relative;width:390px;height:var(--H);border-radius:48px;overflow:hidden;background:#000;isolation:isolate;color:var(--ink)}
+.island{position:absolute;z-index:98;top:11px;left:50%;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000;pointer-events:none}
+#statusbar{position:absolute;z-index:96;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 44px;font:600 16px var(--num);pointer-events:none;color:#fff;transition:color .2s}
+#statusbar .r{display:flex;gap:6px;align-items:center}
+.screen.light #statusbar{color:#000}
+.screen.is-lock #statusbar>span:first-child{visibility:hidden}
+#app{position:absolute;top:0;right:0;bottom:0;left:0}
+.scr{position:absolute;top:0;right:0;bottom:0;left:0;padding-top:var(--sb);display:flex;flex-direction:column;overflow:hidden}
+.homebar{flex:none;height:var(--home);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.homebar i{display:block;width:134px;height:5px;border-radius:3px;background:currentColor;opacity:.85}
+
+/* ── 앱 공통 ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 0;min-width:0;height:54px;padding:0 18px;border-radius:18px;background:var(--navy);color:#fff;font-size:16.5px;font-weight:650;letter-spacing:-.01em;text-align:center;white-space:nowrap;transition:transform .16s var(--ease),background-color .2s,color .2s,opacity .2s}
+.btn:active{transform:scale(.975)}
+.btn.ghost{background:#E6EAEE;color:var(--ink)}
+.btn:disabled{background:#E6EAEE;color:var(--ink3)}
+.btn.done{background:var(--aqua-l);color:var(--aqua-d);opacity:1}
+.btn .ic{width:21px;height:21px}
+.tap{display:grid;place-items:center;width:52px;height:52px;transition:opacity .12s}
+.tap:active{opacity:.35}
+.tap.lbl{position:relative;z-index:1;justify-self:start;width:auto;display:flex;align-items:center;padding:0 12px 0 8px;font-size:15.5px;font-weight:600;letter-spacing:-.015em;white-space:nowrap}
+.v-top{flex:none;height:52px;display:grid;grid-template-columns:52px 1fr 52px;align-items:center}
+.v-title{min-width:0;text-align:center;line-height:1.2;white-space:nowrap}
+.v-title b{display:block;font-size:15.5px;font-weight:650;letter-spacing:-.015em}
+.v-title small{display:block;font-size:11.5px;font-weight:500;opacity:.62;margin-top:2px;font-variant-numeric:tabular-nums}
+.ava{flex:none;width:40px;height:40px;border-radius:20px;background:var(--lav);color:var(--navy);display:grid;place-items:center;font-size:15px;font-weight:700}
+.good{color:var(--aqua-d)}
+.unsure{color:var(--ink3)}
+.bad{color:var(--bad)}
+.dot{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:6px;background:#E5484D;box-shadow:0 0 0 2px #000}
+
+/* ── 폰 홈 화면 ── */
+.os{color:#fff;background:
+  radial-gradient(300px 240px at 88% 10%,rgba(91,240,220,.26),transparent 70%),
+  radial-gradient(340px 300px at 6% 60%,rgba(231,225,248,.28),transparent 72%),
+  linear-gradient(172deg,#0F2B3D 0%,#1D4A5B 40%,#5F8F93 72%,#DCC6AB 100%)}
+.os-grid{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;column-gap:20px;row-gap:22px;padding:26px 26px 0;align-content:start}
+.os-app{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff}
+.os-ic{position:relative;width:62px;height:62px;border-radius:17px;display:grid;place-items:center;color:var(--navy);box-shadow:0 3px 9px rgba(0,0,0,.18);transition:transform .14s,filter .14s}
+.os-ic.w{color:#fff}
+.os-ic.amul{background:var(--hosp)}
+.os-ic.amul>svg{border-radius:17px}
+.os-app:active .os-ic{transform:scale(.93);filter:brightness(.92)}
+.os-ic>svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.os-ic.amul>svg{width:62px;height:62px;stroke:none}
+.os-lab{font-size:11.5px;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.3);white-space:nowrap}
+.os-cal{display:flex;flex-direction:column;align-items:center;line-height:1}
+.os-cal small{font-size:11px;font-weight:700;color:#D4483F}
+.os-cal b{font:500 28px/1 var(--num);margin-top:2px}
+.os-badge{position:absolute;right:-7px;top:-7px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#E5484D;color:#fff;font:600 12px/22px var(--num);font-style:normal;text-align:center}
+.os-app.me.first .os-ic::after{content:"";position:absolute;top:-5px;right:-5px;bottom:-5px;left:-5px;border-radius:22px;border:2px solid #fff;animation:pulse 1.7s ease-out infinite}
+.os-dots{flex:none;display:flex;justify-content:center;gap:7px;padding:10px 0 12px}
+.os-dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.45)}
+.os-dots i.on{background:#fff}
+.os-dock{flex:none;margin:0 14px 6px;height:92px;border-radius:32px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:space-around;padding:0 10px}
+.launch{position:absolute;z-index:60;background:var(--hosp);overflow:hidden;display:grid;place-items:center}
+.launch.re{background:#000}
+
+/* ── 스플래시: 이름과 상징만 ── */
+.sp{background:var(--hosp);color:#fff;cursor:pointer}
+.sp-top{flex:none;padding:40px 30px 0}
+.sp-word{margin-left:-1px;font:600 62px/1 var(--num);letter-spacing:-.035em}
+.sp-tag{margin-top:14px;font-size:17.5px;font-weight:600;letter-spacing:-.025em}
+.sp-hero{flex:1 1 0;min-height:0;position:relative}
+.sp-rings{position:absolute;left:0;top:0;width:100%;height:100%}
+.sp-ring{fill:none;stroke:#fff;opacity:0;transition:opacity .35s}
+.sp-ring.on{opacity:var(--o)}
+.sp-core{fill:#D2302C;stroke:#fff;animation:fadeIn .2s both}
+
+/* ── 카메라 ── */
+.cam,.vw{background:#000;color:#fff}
+.cam .v-title{opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s var(--ease)}
+.cam .v-title.on{opacity:1;transform:none}
+.vf{position:relative;flex:none;width:390px;height:520px;overflow:hidden;background:#0E0F11;touch-action:none}
+.vf canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.cam .vf{cursor:ns-resize}
+.marks{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 1.2px rgba(0,0,0,.65))}
+.marks path,.marks rect,.marks polygon{vector-effect:non-scaling-stroke}
+/* 점선 = 지난번 윤곽(자세가 같으면 상처가 놓일 자리), 실선 = 지금 찾은 상처 */
+.mk-goal,.mk-goal-bg{fill:none;stroke:#fff;stroke-width:1.8;stroke-dasharray:6 5;stroke-linejoin:round;opacity:0;transition:opacity .35s}
+.mk-goal-bg{stroke:rgba(8,16,22,.55);stroke-width:4.2}
+.mk-w{fill:rgba(91,240,220,.12);stroke:var(--cam);stroke-width:2.4;stroke-linejoin:round;opacity:0;transform:scale(1.22);transform-box:fill-box;transform-origin:center;transition:opacity .25s,transform .4s var(--ease),stroke .2s,fill .2s}
+.mk-r{fill:none;stroke:var(--cam);stroke-width:1.6;opacity:0;transition:opacity .25s,stroke .2s}
+.mk-arr{fill:none;stroke:var(--amber);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s}
+.marks.w .mk-w{opacity:1;transform:none}
+.marks.r .mk-r{opacity:.9}
+.marks.g .mk-goal,.marks.g .mk-goal-bg{opacity:1}
+.marks.bad .mk-w{stroke:var(--amber);fill:rgba(255,194,71,.16)}
+.marks.g.bad .mk-arr{opacity:1}
+#mk-band{fill:rgba(255,255,255,.1);stroke:#fff;stroke-width:2.2;stroke-linejoin:round;opacity:0;transition:opacity .2s,stroke .15s,fill .15s}
+#mk-band.on{opacity:1}
+#mk-band.ok{stroke:var(--cam);fill:rgba(91,240,220,.24)}
+/* 안내는 한 번에 한 줄 */
+.cue{position:absolute;left:50%;top:14px;transform:translateX(-50%);height:40px;padding:0 16px;border-radius:20px;background:rgba(14,20,26,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;color:#fff;font-size:15px;font-weight:650;letter-spacing:-.015em;white-space:nowrap;pointer-events:none;transition:background-color .2s,color .2s,opacity .2s}
+.cue.ok{background:var(--cam);color:#06231F}
+.cue.hide{opacity:0}
+.cue.swap{animation:cueSwap .24s ease-out}
+.flash{position:absolute;top:0;right:0;bottom:0;left:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .26s ease-out}
+.c-bot{flex:1 1 0;min-height:94px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 16px}
+.thumb.on::after,.lib::after{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;font:600 12px/16px var(--kr);letter-spacing:-.01em;color:rgba(255,255,255,.86);white-space:nowrap;pointer-events:none}
+.thumb.on::after{content:"지난 사진"}
+.lib::after{content:"환자 목록"}
+.thumb{position:relative;flex:none;width:52px;height:52px;border-radius:12px;background:#1B1C1F;box-shadow:0 0 0 1.5px rgba(255,255,255,.2);transition:transform .14s,box-shadow .2s}
+.thumb.on{box-shadow:0 0 0 1.5px rgba(255,255,255,.45)}
+.thumb:active{transform:scale(.92)}
+.thumb canvas{width:100%;height:100%;display:block;border-radius:12px}
+/* 오른쪽 아래 = 병동 환자 목록. 환자가 앞에 없어도 열린다(왼쪽 = 이 환자의 사진, 오른쪽 = 병동 전체) */
+.lib{position:relative;flex:none;width:52px;height:52px;border-radius:26px;display:grid;place-items:center;background:rgba(255,255,255,.15);color:#fff;transition:transform .14s,background-color .15s}
+.lib:active{transform:scale(.92);background:rgba(255,255,255,.26)}
+.shutter{position:relative;flex:none;width:76px;height:76px;border-radius:38px;display:grid;place-items:center;transition:opacity .25s}
+.shutter::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;border:4px solid #fff;transition:border-color .2s}
+.shutter i{display:block;width:60px;height:60px;border-radius:30px;background:#fff;transition:transform .18s var(--ease)}
+.shutter:active i{transform:scale(.88)}
+.shutter.wait{opacity:.45}
+.shutter svg{position:absolute;top:-5px;left:-5px;width:86px;height:86px;transform:rotate(-90deg);pointer-events:none}
+.shutter circle{fill:none;stroke:var(--cam);stroke-width:5;stroke-linecap:round;stroke-dasharray:251.3;stroke-dashoffset:251.3}
+.shutter.ready::before{border-color:var(--cam)}
+.cam.boot #vfc{animation:fadeIn .32s .08s ease-out backwards}
+.cam.boot .cue{animation:fadeIn .3s .3s ease-out backwards}
+
+/* ── 뷰어(갤러리의 한 장): 사진은 카메라의 뷰파인더와 같은 자리, 아래 면이 올라온다 ── */
+.vw .v-top .tap{transition:opacity .3s}
+.vw .v-leg{transition:opacity .3s .24s}
+.vw.intro .v-top .tap,.vw.intro .v-leg{opacity:0;pointer-events:none}
+.v-c{visibility:hidden}
+.v-c.on{visibility:visible}
+.o-prev,.o-prev-bg{fill:none;stroke:#fff;stroke-width:1.8;stroke-dasharray:6 5;stroke-linejoin:round;transition:opacity .4s}
+.o-prev-bg{stroke:rgba(8,16,22,.5);stroke-width:4.2}
+.o-cur{fill:rgba(91,240,220,.1);stroke:var(--cam);stroke-width:2.4;stroke-linejoin:round}
+.marks.off .o-cur{stroke:var(--amber);fill:rgba(255,194,71,.14)}
+.marks.noprev .o-prev,.marks.noprev .o-prev-bg{opacity:0}
+.v-leg{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:10px;height:28px;padding:0 11px;border-radius:14px;background:rgba(14,20,26,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:600 12px/28px var(--num);pointer-events:none}
+.v-leg span{display:flex;align-items:center;gap:5px}
+.v-leg i{width:16px;height:0;border-top:2.4px solid var(--cam)}
+.v-leg i.l-prev{border-top:2px dashed #fff}
+.v-leg.off i.l-cur{border-top-color:var(--amber)}
+.v-sheet{position:absolute;left:0;right:0;bottom:0;z-index:3;background:#fff;color:var(--ink);border-radius:26px 26px 0 0;padding:16px 20px 0;display:flex;flex-direction:column;gap:12px;box-shadow:0 -12px 32px rgba(0,0,0,.2);transition:transform .46s cubic-bezier(.2,.9,.25,1)}
+.vw.intro .v-sheet{transform:translateY(105%)}
+.v-sheet .homebar{margin:-6px -20px 0}
+.m-row{display:flex;align-items:center;gap:14px;height:56px}
+.m-big{flex:none;display:flex;align-items:baseline;font-family:var(--num);font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.m-big span{font-size:18px;margin-right:4px}
+.m-big b{font-size:52px;font-weight:600}
+.m-big i{font-style:normal;font-size:24px;margin-left:2px}
+.m-big i.u{font-size:17px;font-weight:500;margin-left:5px;color:var(--ink2)}
+.m-tx{min-width:0}
+.m-tx b{display:block;font-size:16.5px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
+.m-tx small{display:block;font:500 13px var(--num);color:var(--ink2);margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 사진 줄: 누르거나 끌면 같은 자리에서 사진이 바뀐다 */
+.film{display:flex;justify-content:space-between;touch-action:none;cursor:pointer}
+.f-t{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:3px}
+.f-t canvas{width:46px;height:46px;border-radius:12px;display:block;transition:transform .16s var(--ease),box-shadow .16s}
+.f-t span{font:500 11px/14px var(--num);color:var(--ink3);transition:color .16s}
+.f-t.on canvas{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px var(--navy)}
+.f-t.on span{color:var(--ink);font-weight:700}
+.act{display:flex;gap:8px;align-items:center;height:54px}
+.stat{display:flex;align-items:center;gap:12px;width:100%;height:54px;padding:0 2px}
+.stat>div{flex:1;min-width:0}
+.stat b{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px;white-space:nowrap}
+.stat b i{margin-left:7px;font-style:normal;font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--ink2)}
+.stat.wait small::after{content:"";display:inline-block;width:14px;text-align:left;animation:dots 1.4s steps(4,end) infinite}
+.act.in>*{animation:riseIn .34s var(--ease) both}
+.act.flashin .stat{animation:statIn .9s ease-out both}
+/* 의사의 답장: 고르거나 덧붙일 말을 적고, 보낸다 */
+.reply{display:flex;flex-direction:column;gap:10px}
+.chs{display:flex;gap:6px}
+.ch{flex:1 1 auto;height:40px;padding:0 10px;border-radius:20px;background:#fff;font-size:14px;font-weight:600;color:var(--ink2);text-align:center;white-space:nowrap;box-shadow:inset 0 0 0 1px #D3DAE0;transition:background-color .15s,color .15s,transform .14s,opacity .2s}
+.ch:active{transform:scale(.95)}
+.ch.on{background:var(--navy);color:#fff;box-shadow:none}
+.chs.sent .ch{pointer-events:none}
+.chs.sent .ch:not(.on){opacity:.4}
+.reply .btn{flex:none;height:52px}
+.reply .btn span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.say{position:relative;height:52px;margin:0}
+.say input{width:100%;height:52px;padding:0 58px 0 18px;border:0;border-radius:26px;background:#EEF1F4;color:var(--ink);font:500 16px var(--kr);letter-spacing:-.01em;outline:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+.say input:focus{box-shadow:inset 0 0 0 1.5px var(--navy)}
+.say input::placeholder{color:#66727D;opacity:1}
+.go{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:var(--navy);color:#fff;transition:background-color .15s,transform .14s}
+.go:disabled{background:#CCD4DB}
+.go:active{transform:scale(.92)}
+.go .ic{width:21px;height:21px;stroke-width:2.2}
+.go .spin{width:18px;height:18px;border-radius:9px;border:2.2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+
+/* ── 갤러리 ── */
+.gl{background:var(--bg);color:var(--ink)}
+.scroll{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:6px 20px 16px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll>*{flex:none}
+.tcard{background:#fff;border-radius:22px;padding:14px 12px 10px}
+.tc-h{display:flex;align-items:flex-end;justify-content:space-between;padding:0 6px 6px}
+.tc-h small{display:block;font-size:12.5px;color:var(--ink2)}
+.tc-h b{display:block;font:600 30px/1.1 var(--num);letter-spacing:-.02em;color:var(--aqua-d)}
+.tc-h b.unsure{color:var(--ink3)}
+.tc-h b.bad{color:var(--bad)}
+.tc-h.one{padding-bottom:2px}
+.tc-h.one b{color:var(--ink)}
+.tc-h.one b i{font:500 16px var(--num);font-style:normal;color:var(--ink2);margin-left:5px;letter-spacing:0}
+.tc-h span{font:500 13px var(--num);color:var(--ink2);font-variant-numeric:tabular-nums}
+.trend{display:block;width:100%;height:auto;overflow:visible}
+.t-g{stroke:var(--line);stroke-width:1}
+.t-f{fill:var(--aqua);opacity:.1}
+.t-l{fill:none;stroke:var(--navy);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.t-d{fill:var(--navy);stroke:#fff;stroke-width:2}
+.t-d.cur{fill:var(--aqua)}
+.t-d.off{fill:#fff;stroke:var(--ink3)}
+.t-v{font:600 11.5px var(--num);fill:var(--ink)}
+.t-v.off{fill:var(--ink3)}
+.t-x{font:500 10.5px var(--num);fill:var(--ink3)}
+.t-x.on{fill:var(--ink);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:#E3E8EC}
+.seg button{height:36px;border-radius:12px;font-size:14px;font-weight:600;color:var(--ink2);text-align:center;transition:background-color .18s,color .18s}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(15,43,61,.14)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.g-t{position:relative;border-radius:14px;overflow:hidden;background:#C9DCEA;aspect-ratio:1;transition:transform .14s}
+.g-t:active{transform:scale(.96)}
+.g-t canvas{width:100%;height:100%;display:block}
+.g-d{position:absolute;left:6px;top:6px;height:20px;padding:0 7px;border-radius:10px;background:rgba(14,20,26,.68);color:#fff;font:600 11px/20px var(--num)}
+
+/* ── 병동 환자 목록: 한 줄 = 최근 사진 · 이름과 부위 · 오늘 상태 · 직전 촬영 대비 변화 ── */
+.ls-h{display:flex;justify-content:space-between;padding:2px 16px 0;margin-bottom:-7px;font-size:12px;font-weight:500;color:var(--ink3)}
+.rows{display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden}
+.row{position:relative;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 12px;text-align:left;transition:background-color .12s}
+.row+.row::before{content:"";position:absolute;left:80px;right:0;top:0;height:1px;background:var(--line)}
+.row:active{background:#F2F4F6}
+.r-th{position:relative;flex:none;width:56px;height:56px}
+.r-th canvas{width:100%;height:100%;display:block;border-radius:14px}
+.r-th .dot{box-shadow:0 0 0 2px #fff}
+.r-tx{flex:1;min-width:0}
+.r-tx b{display:block;font-size:16.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.r-tx b i{font-style:normal;font-size:13.5px;font-weight:500;letter-spacing:-.01em;color:var(--ink2);margin-left:7px}
+.r-tx small{display:block;font-size:13px;color:var(--ink2);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-tx small em{font-style:normal;font-weight:650;color:var(--ink)}
+.mini{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:9px;margin-right:5px;vertical-align:-3px;background:var(--lav);color:var(--navy);font-style:normal;font-size:10px;font-weight:700}
+.r-d{flex:none;font:600 18px var(--num);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.r-d.first{font:600 12.5px var(--kr);letter-spacing:-.01em;color:var(--ink3)}
+.row>.ic{width:16px;height:16px;margin-left:-6px;color:#B5BEC6}
+
+/* ── 보고 시트 ── */
+.sheet-wrap{position:absolute;top:0;right:0;bottom:0;left:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;color:var(--ink)}
+.scrim{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(6,12,18,.5);animation:fadeIn .25s both}
+.sheet{position:relative;background:#fff;border-radius:28px 28px 0 0;padding:0 20px 30px;display:flex;flex-direction:column;gap:14px;animation:inUp .36s var(--ease) both}
+.sheet-wrap.out .sheet{animation:outDown .24s cubic-bezier(.4,0,.7,.4) both}
+.sheet-wrap.out .scrim{animation:fadeOut .24s both}
+.grab{align-self:center;width:64px;height:26px;margin-bottom:-8px;display:grid;place-items:center}
+.grab::after{content:"";width:38px;height:5px;border-radius:3px;background:#D3DAE0}
+.to{display:flex;align-items:center;gap:12px}
+.to>div{flex:1;min-width:0}
+.to b{display:block;font-size:18px;font-weight:750;letter-spacing:-.025em}
+.to small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
+.pv{display:flex;align-items:center;gap:14px;padding:12px;border-radius:22px;background:var(--navy);color:#fff}
+.pv-ph{flex:none;display:flex;align-items:center;gap:5px}
+.pv figure{position:relative;width:74px;height:74px;border-radius:14px;overflow:hidden;background:#C9DCEA}
+.pv canvas{width:100%;height:100%;display:block}
+.pv figcaption{position:absolute;left:5px;top:5px;height:18px;padding:0 6px;border-radius:9px;background:rgba(14,20,26,.7);font:600 10.5px/18px var(--num)}
+.pv-ph>.ic{width:15px;height:15px;opacity:.6}
+.pv-tx{min-width:0}
+.pv-tx b{display:block;font:600 30px/1 var(--num);letter-spacing:-.02em}
+.pv-tx span{display:block;font:500 13.5px var(--num);margin-top:6px;opacity:.92;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pv-tx small{display:block;font-size:11.5px;color:var(--amber);margin-top:3px}
+.sheet .btn{flex:none}
+.btn .spin{width:18px;height:18px;border-radius:9px;border:2.2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+
+/* ── 의사 폰: 잠금 화면 ── */
+.lock{color:#fff;background:
+  radial-gradient(320px 260px at 12% 8%,rgba(231,225,248,.22),transparent 70%),
+  linear-gradient(170deg,#17142B 0%,#33284E 44%,#75597A 76%,#DDB79F 100%)}
+.lk-time{flex:none;padding-top:46px;text-align:center}
+.lk-time small{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em;opacity:.92}
+.lk-time b{display:block;font:600 94px/1 var(--num);letter-spacing:-.03em;margin-top:2px}
+.lk-list{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 10px 22px}
+.lk-list .noti{position:relative;transform:none}
+.lk-list .noti.drop{animation:dropIn .55s cubic-bezier(.2,.9,.25,1) both}
+.lk-list .noti.read{opacity:.72}
+
+/* ── 알림 ── */
+#noti{position:absolute;z-index:97;left:10px;right:10px;top:calc(var(--sb) + 4px);pointer-events:none}
+body.embedded #noti{top:8px}
+.noti{display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px 14px 12px 12px;border-radius:22px;background:rgba(250,251,252,.95);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 14px 36px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.05);color:var(--ink);text-align:left;pointer-events:auto;transform:translateY(-160%);transition:transform .5s cubic-bezier(.2,.9,.25,1),opacity .2s}
+.noti.on{transform:none}
+.noti:active{opacity:.8}
+.noti-ic{flex:none;width:38px;height:38px;border-radius:10px;overflow:hidden;background:var(--hosp)}
+.noti-tx{flex:1;min-width:0}
+.noti b{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;font-weight:700}
+.noti b small{font-weight:500;font-size:12px;color:var(--ink3)}
+.noti-tx>span{display:block;font-size:14px;line-height:1.42;margin-top:1px}
+
+/* ── 움직임: 사용자가 한 일에 답하는 움직임만. 화면 전환 0.22–0.34초, 같은 곡선 ── */
+@keyframes inPush{from{transform:translateX(100%)}to{transform:none}}
+@keyframes outPush{from{transform:none;filter:brightness(1)}to{transform:translateX(-28%);filter:brightness(.85)}}
+@keyframes inPop{from{transform:translateX(-28%);filter:brightness(.85)}to{transform:none;filter:brightness(1)}}
+@keyframes outPop{from{transform:none}to{transform:translateX(100%)}}
+@keyframes inUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes outDown{from{transform:none}to{transform:translateY(100%)}}
+@keyframes inZoom{from{transform:scale(.16);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
+@keyframes outZoom{from{transform:none;opacity:1}60%{opacity:1}to{transform:scale(.16);opacity:0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes dropIn{from{opacity:0;transform:translateY(-36px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pulse{from{opacity:.9;transform:scale(.97)}to{opacity:0;transform:scale(1.14)}}
+@keyframes flash{from{opacity:.92}to{opacity:0}}
+@keyframes nope{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes popIn{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:none;opacity:1}}
+@keyframes cueSwap{from{opacity:.25;transform:translateX(-50%) translateY(-3px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes statIn{0%{background-color:var(--aqua-l)}100%{background-color:transparent}}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.in-push{animation:inPush .34s var(--ease) both;z-index:2;box-shadow:-12px 0 32px rgba(0,0,0,.14)}
+.leaving.out-push{animation:outPush .34s var(--ease) both;z-index:1}
+.in-pop{animation:inPop .32s var(--ease) both;z-index:1}
+.leaving.out-pop{animation:outPop .32s var(--ease) both;z-index:2;box-shadow:-12px 0 32px rgba(0,0,0,.14)}
+.in-fade{animation:fadeIn .22s ease-out both;z-index:2}
+.leaving.out-fade{z-index:1}
+.in-zoom{animation:inZoom .32s var(--ease) both;z-index:2;border-radius:28px}
+.leaving.out-zoom{z-index:1}
+.in-unzoom{z-index:1}
+.leaving.out-unzoom{animation:outZoom .28s cubic-bezier(.5,0,.75,.4) both;z-index:2;border-radius:28px}
+.leaving{pointer-events:none}
+.nope{animation:nope .26s ease-in-out}
+.popin{animation:popIn .36s var(--ease) both}
+.stat{border-radius:16px}
+
+/* ── 글래스(기본 모습): 환자 사진을 흐려 깐 배경 위의 짙은 유리판. 주 버튼은 흰색 하나. 카메라 화면은 바꾸지 않는다 ── */
+.haze{display:none}
+.glass .gl,.glass .vw{--ink:#fff;--ink2:rgba(255,255,255,.82);--ink3:rgba(255,255,255,.7);--line:rgba(255,255,255,.18);--navy:#fff;--aqua:#5BF0DC;--aqua-d:#7DF5E5;--bad:#FFB3AA;--pane:rgba(16,32,42,.6);background:#12242F;color:#fff}
+.glass .haze{display:block;position:absolute;left:-12%;top:-8%;width:124%;height:116%;filter:blur(26px) saturate(1.25) brightness(.58);pointer-events:none}
+.glass .gl>*:not(.haze),.glass .vw>.v-top{position:relative}
+.glass .screen.light #statusbar{color:#fff}
+.glass .tcard,.glass .rows,.glass .v-sheet,.glass .sheet,.glass .seg{background:var(--pane);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.22)}
+.glass .sheet{background:rgba(16,32,42,.74)}
+.glass .vw .btn,.glass .seg button.on,.glass .ch.on,.glass .go{background:#fff;color:#0F2B3D}
+.glass .vw .btn.ghost{background:rgba(255,255,255,.18);color:#fff}
+.glass .vw .btn.done{background:rgba(125,245,229,.2);color:#CFFBF4}
+.glass .vw .btn .spin,.glass .go .spin{border-color:rgba(15,43,61,.25);border-top-color:#0F2B3D}
+.glass .ch{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.26)}
+.glass .say input{background:rgba(255,255,255,.14)}
+.glass .say input::placeholder{color:rgba(255,255,255,.78)}
+.glass .go:disabled{background:rgba(255,255,255,.2);color:rgba(255,255,255,.7)}
+.glass .f-t.on canvas{box-shadow:0 0 0 2.5px #fff}
+.glass .t-d{stroke:#22343F}
+.glass .t-d.off{fill:#22343F}
+.glass .row:active{background:rgba(255,255,255,.08)}
+.glass .row>.ic{color:rgba(255,255,255,.55)}
+.glass .ava,.glass .mini{color:#0F2B3D}
+.glass .r-th .dot{box-shadow:none}
+.glass .pv{background:rgba(255,255,255,.12)}
+.glass .grab::after{background:rgba(255,255,255,.4)}
+.glass .island,.glass .cam{color:#fff}
+@keyframes statInG{0%{background-color:rgba(125,245,229,.28)}100%{background-color:transparent}}
+.glass .act.flashin .stat{animation-name:statInG}
+</style>
+</head>
+<body>
+<div id="stage">
+  <aside id="side" aria-label="써 보는 순서">
+    <div class="s-brand"><span class="s-mark" id="s-mark"></span><div><b><i>amor</i></b><small>내 환자의 상처가 아물 때까지</small></div></div>
+    <ol class="nav" id="nav">
+      <li class="cur"><i>1</i><b>앱 열기</b></li>
+      <li><i>2</i><b>찍기</b><span><em>화면을 위아래로 끌면 환자의 팔이 돌아가요</em></span></li>
+      <li><i>3</i><b>비교하고 보고하기</b></li>
+      <li><i>4</i><b>의사 폰에서 답하기</b></li>
+      <li><i>5</i><b>답 확인하기</b></li>
+    </ol>
+  </aside>
+  <div id="deviceWrap">
+    <div id="proto">
+      <div class="who" role="group" aria-label="누구의 폰을 볼지">
+        <button data-who="nurse" class="on" aria-pressed="true">간호사 폰</button>
+        <button data-who="doc" aria-pressed="false" disabled>의사 폰</button>
+      </div>
+      <button class="p-sim" data-a="sim" aria-expanded="false" aria-controls="simPop"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.3"/></svg>시뮬레이션</button>
+      <button class="p-reset" data-a="reset">처음부터</button>
+    </div>
+    <div class="sim-pop" id="simPop" role="note" hidden>
+      <b>이 프로토타입은 시뮬레이션입니다</b>
+      <ul>
+        <li>AI 정렬과 면적 측정은 실제 영상 인식이 아닙니다. 그려 둔 장면 위에서 계산해 보여 줍니다.</li>
+        <li>카메라 화면을 위아래로 끌면 환자 팔이 돌아갑니다. 간호사가 환자 팔을 바로 놓는 동작을 대신합니다.</li>
+        <li>환자 · 의료진 · 사진은 모두 가상입니다.</li>
+      </ul>
+    </div>
+    <div id="devBox">
+      <div id="device" class="framed">
+        <div class="screen" id="screen">
+          <div class="island"></div>
+          <div id="statusbar"></div>
+          <div id="app"></div>
+          <div id="noti"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* scene.js — 화면 속 '촬영 대상'을 그리는 모듈.
+   실제 환자 사진을 쓰지 않기 위해 팔·다리·상처·깔개를 모두 캔버스로 그린다.
+   좌표 단위: scene unit (30 unit = 1 cm). roll = 팔이 긴 축을 따라 돌아간 각도(rad). 0이면 상처가 카메라를 정면으로 본다.
+   대상(subject): a = 왼팔 전완(카메라 앞의 환자) · b = 오른쪽 정강이 · c = 오른팔 전완. b와 c는 갤러리에서만 보이는 다른 환자다.
+   어느 대상이든 상처 중심은 같은 좌표(LES)에 둔다. 그래서 표준 구도 하나로 모든 사진을 자른다. */
+var Scene = (function () {
+  'use strict';
+  var SIZE = 2400;          // 장면 한 변 (scene unit)
+  var RES = 1.25;           // 베이스 비트맵 해상도 (px / unit)
+  var LES = { x: 1200, y: 1172 };   // 상처 중심
+  var CL = 1200;            // 팔 중심선의 y
+
+  // 팔 실루엣 (왼쪽 = 팔꿈치 쪽, 오른쪽 = 손)
+  var ARM_D = 'M -900 1028 L 200 1040 C 520 1052 880 1076 1200 1100 C 1340 1110 1450 1118 1520 1122 ' +
+    'C 1570 1124 1604 1114 1632 1098 C 1672 1040 1742 996 1800 996 C 1838 996 1842 1040 1802 1064 ' +
+    'C 1782 1076 1772 1084 1766 1094 L 1800 1094 L 1800 1312 C 1740 1322 1620 1308 1520 1284 ' +
+    'C 1450 1288 1340 1292 1200 1300 C 880 1324 520 1348 200 1360 L -900 1372 Z';
+  var FINGERS = [ // x0, y0, y1, x1
+    [1790, 1096, 1146, 2075], [1790, 1152, 1202, 2115], [1790, 1208, 1258, 2088], [1790, 1264, 1308, 2026]
+  ];
+  var MOLES = [[1010, 1128, 6.5], [1338, 1246, 5.5], [1004, 1262, 4.5], [760, 1168, 5], [1420, 1150, 3.5]];
+  // 정강이(오른쪽이 무릎 쪽이라 조금 더 굵다)
+  var SHIN_D = 'M -200 1058 C 500 1046 1300 1018 2600 978 L 2600 1432 C 1500 1394 800 1372 -200 1350 Z';
+  // 좌우를 뒤집은 팔(오른팔). ARM_D는 절대좌표 M · L · C만 쓰므로 x만 뒤집으면 된다
+  function mirrorD(d) { var i = 0; return d.replace(/-?\d+(\.\d+)?/g, function (n) { return (i++ % 2 === 0) ? String(SIZE - parseFloat(n)) : n; }); }
+  // 상처 윤곽의 모양(대상마다 다르다): 반지름 rx · ry, 울퉁불퉁함 h = [주기, 크기, 위상], 기울기 rot
+  var SHAPES = {
+    a: { rx: 66, ry: 43, rot: 0, h: [[2, 0.10, 0.6], [3, 0.07, 2.1], [5, 0.045, 4.0]] },
+    b: { rx: 80, ry: 38, rot: -0.13, h: [[2, 0.07, 2.5], [3, 0.10, 0.5], [4, 0.05, 1.3]] },
+    c: { rx: 44, ry: 31, rot: 0.24, h: [[2, 0.12, 1.2], [3, 0.05, 3.1], [5, 0.04, 0.8]] }
+  };
+
+  // 날짜별 상처 상태 (경과): k = 크기 배율
+  var VARIANTS = {
+    dA: { k: 1.12, bed: '#A9463F', bed2: '#923833', halo: 0.40, slough: 2, rim: 2, label: '11/26' },
+    dB: { k: 1.06, bed: '#AF4C46', bed2: '#983D38', halo: 0.37, slough: 2, rim: 3, label: '11/29' },
+    d0: { k: 1.00, bed: '#B4524C', bed2: '#9E413C', halo: 0.34, slough: 2, rim: 3, label: '12/2' },
+    d1: { k: 0.94, bed: '#B95850', bed2: '#A24740', halo: 0.30, slough: 1, rim: 4, label: '12/5' },
+    d2: { k: 0.88, bed: '#BF615A', bed2: '#A94E47', halo: 0.26, slough: 0, rim: 5, label: '12/8' },
+    d3: { k: 0.76, bed: '#CC7B73', bed2: '#B9645C', halo: 0.18, slough: 0, rim: 7, label: '12/11' },
+    // b: 오른쪽 정강이. 조금 줄다가 다시 커지는 상처
+    e0: { s: 'b', k: 0.92, bed: '#AE4A44', bed2: '#963A36', halo: 0.34, slough: 1, rim: 3, label: '12/5' },
+    e1: { s: 'b', k: 0.89, bed: '#B24E48', bed2: '#9A3E39', halo: 0.31, slough: 1, rim: 3, label: '12/7' },
+    e2: { s: 'b', k: 0.91, bed: '#AC4741', bed2: '#933733', halo: 0.37, slough: 2, rim: 2, label: '12/9' },
+    e3: { s: 'b', k: 0.97, bed: '#A23E3A', bed2: '#87302D', halo: 0.47, slough: 3, rim: 2, label: '12/11' },
+    // c: 오른팔 전완. 오늘 처음 찍은 상처
+    f0: { s: 'c', k: 1.00, bed: '#B6544D', bed2: '#9F423D', halo: 0.32, slough: 1, rim: 3, label: '12/11' }
+  };
+  function subj(variant) { return (VARIANTS[variant] && VARIANTS[variant].s) || 'a'; }
+
+  function blob(k, n, sh) {
+    sh = sh || SHAPES.a;
+    var rx = sh.rx * k, ry = sh.ry * k, pts = [], cr = Math.cos(sh.rot), sr = Math.sin(sh.rot);
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * Math.PI * 2, m = 1;
+      for (var j = 0; j < sh.h.length; j++) m += sh.h[j][1] * Math.sin(sh.h[j][0] * a + sh.h[j][2]);
+      var x = Math.cos(a) * rx * m, y = Math.sin(a) * ry * m;
+      pts.push([LES.x + x * cr - y * sr, LES.y + x * sr + y * cr]);
+    }
+    return pts;
+  }
+  // 닫힌 Catmull-Rom → 3차 베지어 경로 문자열
+  function closedPath(pts) {
+    var n = pts.length, d = 'M ' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (var i = 0; i < n; i++) {
+      var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+    }
+    return d + ' Z';
+  }
+  function blobPath(k) { return closedPath(blob(k, 28)); }
+  function lesionPath(variant) { return closedPath(blob(VARIANTS[variant].k, 28, SHAPES[subj(variant)])); }
+  // 윤곽선에서 면적(cm²)과 가로·세로(cm)를 잰다
+  function metrics(variant) {
+    var p = blob(VARIANTS[variant].k, 240, SHAPES[subj(variant)]), a = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (var i = 0; i < p.length; i++) {
+      var q = p[(i + 1) % p.length];
+      a += p[i][0] * q[1] - q[0] * p[i][1];
+      if (p[i][0] < x0) x0 = p[i][0]; if (p[i][0] > x1) x1 = p[i][0];
+      if (p[i][1] < y0) y0 = p[i][1]; if (p[i][1] > y1) y1 = p[i][1];
+    }
+    return { area: Math.abs(a) / 2 / 900, len: (x1 - x0) / 30, wid: (y1 - y0) / 30 };
+  }
+
+  // 팔을 원기둥으로 보고, 팔이 phi만큼 돌았을 때 피부 위 한 점이 화면에서 어디로 가는지
+  function halfW(x) { return x <= 200 ? 160 + (200 - x) * 0.0109 : x <= 1200 ? 160 - (x - 200) * 0.06 : 100 - (x - 1200) * 0.0594; }
+  function rollAt(x, y, phi) {
+    var r = halfW(x), v = Math.max(-0.98, Math.min(0.98, (y - CL) / r)), a = Math.asin(v), b = a + (phi || 0);
+    return { y: CL + r * Math.sin(b), s: Math.max(0.02, Math.cos(b) / Math.cos(a)), vis: Math.abs(b) < 1.5 };
+  }
+
+  function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+
+  var bases = {}, clips = {}, grain = null;
+
+  function makeGrain() {
+    var c = document.createElement('canvas'); c.width = c.height = 256;
+    var g = c.getContext('2d'), im = g.createImageData(256, 256), r = rng(7);
+    for (var i = 0; i < im.data.length; i += 4) {
+      var v = 110 + Math.floor(r() * 90);
+      im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); return c;
+  }
+
+  // 피부색: 위 가장자리 → 가운데 → 아래 가장자리
+  var SKIN = {
+    a: ['#D2A587', '#E6BFA3', '#F2D5BC', '#E7C0A2', '#CB9C7C'],
+    b: ['#B58A68', '#CDA380', '#E2BD9B', '#CFA57F', '#A87C57'],
+    c: ['#B98C6B', '#D1A683', '#E3BD9A', '#D2A581', '#AE8160']
+  };
+  function skinGradient(ctx, st, y0, y1) {
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, st[0]); g.addColorStop(0.14, st[1]);
+    g.addColorStop(0.45, st[2]); g.addColorStop(0.8, st[3]); g.addColorStop(1, st[4]);
+    return g;
+  }
+
+  // 깔개 1: 파란 언더패드
+  function padBlue(ctx) {
+    ctx.fillStyle = '#C9DCEA'; ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(150,180,205,0.55)';
+    var step = 66, i;
+    ctx.beginPath();
+    for (i = -SIZE; i < SIZE * 2; i += step) { ctx.moveTo(i, 0); ctx.lineTo(i + SIZE, SIZE); ctx.moveTo(i, 0); ctx.lineTo(i - SIZE, SIZE); }
+    ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath();
+    for (i = -SIZE; i < SIZE * 2; i += step) { ctx.moveTo(i + 3, 0); ctx.lineTo(i + 3 + SIZE, SIZE); ctx.moveTo(i + 3, 0); ctx.lineTo(i + 3 - SIZE, SIZE); }
+    ctx.stroke();
+    // 주름 (넓고 옅은 음영)
+    var folds = [[200, 300, 2300, 520, 60], [100, 1750, 2200, 1560, 80], [1500, 100, 1900, 2300, 50], [300, 2100, 1300, 1900, 44]];
+    folds.forEach(function (f) {
+      ctx.lineCap = 'round'; ctx.lineWidth = f[4]; ctx.strokeStyle = 'rgba(70,105,140,0.07)';
+      ctx.beginPath(); ctx.moveTo(f[0], f[1]); ctx.quadraticCurveTo((f[0] + f[2]) / 2 + 80, (f[1] + f[3]) / 2 - 60, f[2], f[3]); ctx.stroke();
+      ctx.lineWidth = f[4] * 0.35; ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath(); ctx.moveTo(f[0], f[1] - f[4] * 0.5); ctx.quadraticCurveTo((f[0] + f[2]) / 2 + 80, (f[1] + f[3]) / 2 - 60 - f[4] * 0.5, f[2], f[3] - f[4] * 0.5); ctx.stroke();
+    });
+    var lg = ctx.createLinearGradient(0, 0, SIZE, SIZE);
+    lg.addColorStop(0, 'rgba(255,255,255,0.22)'); lg.addColorStop(0.55, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(30,55,90,0.14)');
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, SIZE, SIZE);
+  }
+  // 깔개 2: 흰 침대 시트
+  function padSheet(ctx) {
+    ctx.fillStyle = '#E3E6E9'; ctx.fillRect(0, 0, SIZE, SIZE);
+    [[100, 780, 2300, 650, 130], [200, 1640, 2300, 1790, 150], [1640, 300, 1520, 2200, 90], [640, 400, 880, 2100, 70]].forEach(function (f) {
+      ctx.lineCap = 'round'; ctx.lineWidth = f[4]; ctx.strokeStyle = 'rgba(92,104,122,0.10)';
+      ctx.beginPath(); ctx.moveTo(f[0], f[1]); ctx.quadraticCurveTo((f[0] + f[2]) / 2 + 60, (f[1] + f[3]) / 2 - 70, f[2], f[3]); ctx.stroke();
+      ctx.lineWidth = f[4] * 0.3; ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.beginPath(); ctx.moveTo(f[0], f[1] - f[4] * 0.45); ctx.quadraticCurveTo((f[0] + f[2]) / 2 + 60, (f[1] + f[3]) / 2 - 70 - f[4] * 0.45, f[2], f[3] - f[4] * 0.45); ctx.stroke();
+    });
+    var lg = ctx.createLinearGradient(0, 0, SIZE, SIZE);
+    lg.addColorStop(0, 'rgba(255,255,255,0.35)'); lg.addColorStop(0.55, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(40,52,72,0.12)');
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, SIZE, SIZE);
+  }
+
+  // 팔 + 손 + 환자 팔찌
+  function drawArm(ctx, st) {
+    var arm = new Path2D(ARM_D);
+    var skin = skinGradient(ctx, st, 1010, 1385);
+    ctx.save();
+    ctx.shadowColor = 'rgba(28,52,84,0.42)'; ctx.shadowBlur = 54 * RES; ctx.shadowOffsetX = 12 * RES; ctx.shadowOffsetY = 30 * RES;
+    ctx.fillStyle = skin; ctx.fill(arm);
+    FINGERS.forEach(function (f) { roundRect(ctx, f[0], f[1], f[3] - f[0], f[2] - f[1], 24); ctx.fill(); });
+    ctx.restore();
+    ctx.fillStyle = skin; ctx.fill(arm);
+    FINGERS.forEach(function (f) {
+      roundRect(ctx, f[0], f[1], f[3] - f[0], f[2] - f[1], 24); ctx.fillStyle = skin; ctx.fill();
+      ctx.strokeStyle = 'rgba(150,100,72,0.35)'; ctx.lineWidth = 2; ctx.stroke();
+      roundRect(ctx, f[3] - 46, f[1] + 8, 36, f[2] - f[1] - 16, 12); ctx.fillStyle = 'rgba(255,236,226,0.75)'; ctx.fill();
+    });
+    ctx.strokeStyle = 'rgba(146,98,70,0.30)'; ctx.lineWidth = 3; ctx.stroke(arm);
+    // 가운데 하이라이트
+    ctx.save(); ctx.translate(900, 1196); ctx.scale(1, 0.085);
+    var hg = ctx.createRadialGradient(0, 0, 0, 0, 0, 900);
+    hg.addColorStop(0, 'rgba(255,255,255,0.20)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 900, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    // 정맥
+    ctx.lineCap = 'round';
+    [[1290, 1262, 1400, 1240, 1505, 1250, 12], [1330, 1140, 1420, 1160, 1500, 1150, 9], [620, 1230, 820, 1260, 1010, 1244, 12]].forEach(function (v) {
+      ctx.strokeStyle = 'rgba(92,128,160,0.10)'; ctx.lineWidth = v[6];
+      ctx.beginPath(); ctx.moveTo(v[0], v[1]); ctx.quadraticCurveTo(v[2], v[3], v[4], v[5]); ctx.stroke();
+      ctx.strokeStyle = 'rgba(92,128,160,0.08)'; ctx.lineWidth = v[6] * 0.45; ctx.stroke();
+    });
+    // 손목 주름
+    ctx.strokeStyle = 'rgba(160,104,78,0.38)'; ctx.lineWidth = 2;
+    [[1532, 1128, 1524, 1204, 1534, 1280], [1548, 1126, 1542, 1204, 1550, 1284]].forEach(function (w) {
+      ctx.beginPath(); ctx.moveTo(w[0], w[1]); ctx.quadraticCurveTo(w[2], w[3], w[4], w[5]); ctx.stroke();
+    });
+    // 환자 팔찌 (식별 정보 없음)
+    ctx.save();
+    ctx.shadowColor = 'rgba(60,40,30,0.30)'; ctx.shadowBlur = 8 * RES; ctx.shadowOffsetX = 3 * RES; ctx.shadowOffsetY = 2 * RES;
+    roundRect(ctx, 1596, 1090, 42, 232, 8); ctx.fillStyle = '#F7F8FA'; ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#D3D8DF'; ctx.lineWidth = 1.5; roundRect(ctx, 1596, 1090, 42, 232, 8); ctx.stroke();
+    ctx.fillStyle = '#39414D';
+    var r2 = rng(42), yy = 1150;
+    while (yy < 1262) { var hgt = 1 + Math.floor(r2() * 4); ctx.fillRect(1606, yy, 22, hgt); yy += hgt + 1.5 + r2() * 2.5; }
+    ctx.fillStyle = '#6FA8DC'; ctx.fillRect(1596, 1300, 42, 10);
+  }
+
+  // 짧은 털: 한쪽으로 누운 가는 선. box = [x, y, w, h] 안에만 뿌린다
+  function hairs(ctx, clip, seed, n, box, dir, len, alpha) {
+    var r = rng(seed);
+    ctx.save(); ctx.clip(clip); ctx.lineCap = 'round';
+    for (var i = 0; i < n; i++) {
+      var x = box[0] + r() * box[2], y = box[1] + r() * box[3], L = len * (0.6 + r() * 0.8), a = dir + (r() - 0.5) * 0.9, b = (r() - 0.5) * L * 0.5;
+      var ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L;
+      ctx.strokeStyle = 'rgba(52,36,26,' + (alpha * (0.55 + r() * 0.9)).toFixed(3) + ')'; ctx.lineWidth = 0.9 + r() * 0.6;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo((x + ex) / 2 - Math.sin(a) * b, (y + ey) / 2 + Math.cos(a) * b, ex, ey); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function spots(ctx, list) {
+    ctx.fillStyle = 'rgba(116,74,50,0.74)';
+    list.forEach(function (m) { ctx.beginPath(); ctx.ellipse(m[0], m[1], m[2], m[3], 0.3, 0, Math.PI * 2); ctx.fill(); });
+  }
+
+  // 정강이
+  function drawShin(ctx) {
+    var p = clipOf('b'), skin = skinGradient(ctx, SKIN.b, 985, 1432);
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,48,62,0.40)'; ctx.shadowBlur = 60 * RES; ctx.shadowOffsetX = 12 * RES; ctx.shadowOffsetY = 34 * RES;
+    ctx.fillStyle = skin; ctx.fill(p);
+    ctx.restore();
+    ctx.fillStyle = skin; ctx.fill(p);
+    ctx.strokeStyle = 'rgba(120,82,56,0.30)'; ctx.lineWidth = 3; ctx.stroke(p);
+    // 정강이뼈를 따라 난 밝은 띠
+    ctx.save(); ctx.translate(1200, 1146); ctx.rotate(-0.025); ctx.scale(1, 0.07);
+    var hg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1000);
+    hg.addColorStop(0, 'rgba(255,255,255,0.24)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 1000, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    hairs(ctx, p, 311, 1700, [600, 990, 1200, 440], Math.PI + 0.1, 20, 0.26);
+    spots(ctx, [[985, 1296, 7, 5.5], [1432, 1088, 5, 4.2], [1508, 1318, 8.5, 6.5], [868, 1104, 4, 3.4]]);
+  }
+
+  // 대상: 구울 범위(reg) · 바탕색(bg) · 실루엣(d) · 그리는 법(draw). b와 c는 갤러리에서 보이는 범위만 굽는다(메모리를 아낀다)
+  var REG = [640, 630, 1120, 1120];
+  var SUBJ = {
+    a: { reg: [0, 0, SIZE, SIZE], bg: '#C9DCEA', d: ARM_D, draw: function (ctx) { padBlue(ctx); drawArm(ctx, SKIN.a); } },
+    b: { reg: REG, bg: '#E3E6E9', d: SHIN_D, draw: function (ctx) { padSheet(ctx); drawShin(ctx); } },
+    c: { reg: REG, bg: '#C9DCEA', d: mirrorD(ARM_D), draw: function (ctx) {
+      padBlue(ctx);
+      ctx.save(); ctx.translate(SIZE, 0); ctx.scale(-1, 1); drawArm(ctx, SKIN.c); ctx.restore();
+      hairs(ctx, clipOf('c'), 97, 520, [640, 1060, 1120, 280], Math.PI - 0.08, 15, 0.15);
+      spots(ctx, [[1052, 1262, 5.5, 4.6], [1330, 1122, 4.5, 3.8], [1404, 1270, 6.5, 5]]);
+    } }
+  };
+  function clipOf(s) { return clips[s] || (clips[s] = new Path2D(SUBJ[s].d)); }
+
+  function bake(s) {
+    s = s || 'a';
+    if (bases[s]) return bases[s];
+    var P = SUBJ[s], R = P.reg, pw = Math.round(R[2] * RES), ph = Math.round(R[3] * RES);
+    var c = document.createElement('canvas'); c.width = pw; c.height = ph;
+    var ctx = c.getContext('2d');
+    ctx.scale(RES, RES); ctx.translate(-R[0], -R[1]);
+    P.draw(ctx);
+    // 필름 그레인
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    grain = grain || makeGrain();
+    ctx.save(); ctx.globalAlpha = 0.07;
+    try { ctx.globalCompositeOperation = 'overlay'; } catch (e) { }
+    ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.fillRect(0, 0, pw, ph);
+    ctx.restore();
+    return (bases[s] = { c: c, x: R[0], y: R[1], w: R[2], h: R[3] });
+  }
+
+  // 상처 (ctx는 이미 scene 좌표계로 변환된 상태)
+  var SLOUGH = [[-18, 8, 15, 9], [24, -10, 11, 7], [2, -15, 9, 6]];
+  function drawLesion(ctx, variant) {
+    var v = VARIANTS[variant], k = v.k, sh = SHAPES[subj(variant)], sx = sh.rx / 66, sy = sh.ry / 43;
+    var r = rng(variant.charCodeAt(1) * 97 + 5 + (variant.charCodeAt(0) - 100) * 1009);
+    // 홍반
+    ctx.save(); ctx.translate(LES.x, LES.y); ctx.rotate(sh.rot); ctx.scale(sx, 0.66 * sy);
+    var hg = ctx.createRadialGradient(0, 0, 30 * k, 0, 0, 128 * k);
+    hg.addColorStop(0, 'rgba(206,104,96,' + v.halo + ')'); hg.addColorStop(1, 'rgba(206,104,96,0)');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 128 * k, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    // 상처 바닥
+    var p = new Path2D(lesionPath(variant));
+    var bg = ctx.createRadialGradient(LES.x - 10 * k, LES.y - 8 * k, 4, LES.x, LES.y, 70 * k * Math.max(sx, sy));
+    bg.addColorStop(0, v.bed); bg.addColorStop(1, v.bed2);
+    ctx.fillStyle = bg; ctx.fill(p);
+    ctx.save(); ctx.clip(p);
+    for (var i = 0; i < 26; i++) {
+      var a = r() * Math.PI * 2, d = Math.sqrt(r()) * 56 * k, x = LES.x + Math.cos(a) * d * sx, y = LES.y + Math.sin(a) * d * 0.64 * sy;
+      ctx.fillStyle = r() > 0.5 ? 'rgba(232,150,140,0.32)' : 'rgba(120,40,40,0.16)';
+      ctx.beginPath(); ctx.ellipse(x, y, (3 + r() * 6) * k, (2 + r() * 4) * k, r() * 3, 0, Math.PI * 2); ctx.fill();
+    }
+    for (var s = 0; s < v.slough; s++) {
+      var q = SLOUGH[s];
+      ctx.fillStyle = 'rgba(222,198,128,0.72)';
+      ctx.beginPath(); ctx.ellipse(LES.x + q[0] * k * sx, LES.y + q[1] * k * sy, q[2] * k, q[3] * k, 0.5 + s, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.30)';
+    ctx.beginPath(); ctx.ellipse(LES.x - 22 * k * sx, LES.y - 16 * k * sy, 9 * k, 2.6 * k, -0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // 상피화 가장자리
+    ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(238,176,166,0.92)'; ctx.lineWidth = v.rim; ctx.stroke(p);
+    ctx.strokeStyle = 'rgba(150,70,64,0.35)'; ctx.lineWidth = 1.2; ctx.stroke(p);
+  }
+
+  // 일회용 종이자(길이 9 cm, 눈금 7 cm)
+  function drawRuler(ctx, variant) {
+    var v = VARIANTS[variant];
+    ctx.save(); ctx.translate(1066, 1252); ctx.rotate(-0.02);
+    ctx.save(); ctx.shadowColor = 'rgba(70,45,30,0.32)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
+    roundRect(ctx, 0, 0, 270, 38, 3); ctx.fillStyle = '#FBFBF6'; ctx.fill(); ctx.restore();
+    ctx.strokeStyle = '#C8CCD3'; ctx.lineWidth = 1; roundRect(ctx, 0, 0, 270, 38, 3); ctx.stroke();
+    ctx.fillStyle = '#2C3038'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+    ctx.font = '600 12px -apple-system, "Helvetica Neue", Arial, sans-serif';
+    for (var t = 0; t <= 14; t++) {   // 눈금은 7 cm까지, 오른쪽 끝은 날짜를 적는 자리
+      var tx = 8 + t * 15, cm = t % 2 === 0;
+      ctx.fillRect(tx - 0.6, 0, 1.2, cm ? 14 : 8);
+      if (cm) ctx.fillText(String(t / 2), tx, 27);
+    }
+    ctx.textAlign = 'right'; ctx.fillStyle = '#2E55A0';
+    ctx.font = 'italic 600 12px -apple-system, "Helvetica Neue", Arial, sans-serif';
+    ctx.fillText(v.label, 263, 27);
+    ctx.restore();
+  }
+
+  // 피부 위에 있는 것들(점 · 상처 · 종이자). 팔이 돌면 함께 밀리고 눌려 보인다(돌리는 것은 카메라 앞의 a뿐이다).
+  function drawSurface(ctx, variant, roll) {
+    var s = subj(variant), q = { y: LES.y, s: 1 };
+    ctx.save(); ctx.clip(clipOf(s));
+    if (s === 'a') {
+      for (var i = 0; i < MOLES.length; i++) {
+        var m = MOLES[i], p = rollAt(m[0], m[1], roll);
+        if (!p.vis) continue;
+        ctx.fillStyle = 'rgba(126,82,54,0.82)';
+        ctx.beginPath(); ctx.ellipse(m[0], p.y, m[2], Math.max(0.6, m[2] * 0.86 * p.s), 0, 0, Math.PI * 2); ctx.fill();
+      }
+      q = rollAt(LES.x, LES.y, roll);
+    }
+    ctx.save(); ctx.translate(0, q.y - LES.y); drawRuler(ctx, variant); ctx.restore();
+    ctx.translate(LES.x, q.y); ctx.scale(1, q.s); ctx.translate(-LES.x, -LES.y);
+    drawLesion(ctx, variant);
+    ctx.restore();
+  }
+
+  /* 한 프레임 그리기.
+     T = { cx, cy, w, th } : 화면 중앙이 보는 지점(cx,cy), 화면 가로에 담기는 폭 w(unit), 회전 th(rad) */
+  function drawView(ctx, W, H, T, variant, roll) {
+    var sj = subj(variant), b = bake(sj);
+    ctx.save();
+    ctx.fillStyle = SUBJ[sj].bg; ctx.fillRect(0, 0, W, H);
+    var s = W / T.w;
+    ctx.translate(W / 2, H / 2); ctx.rotate(T.th); ctx.scale(s, s); ctx.translate(-T.cx, -T.cy);
+    ctx.imageSmoothingEnabled = true; try { ctx.imageSmoothingQuality = 'high'; } catch (e) { }
+    ctx.drawImage(b.c, b.x, b.y, b.w, b.h);
+    drawSurface(ctx, variant, roll || 0);
+    ctx.restore();
+    // 렌즈 비네트
+    var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.max(W, H) * 0.78);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.16)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  }
+
+  return {
+    SIZE: SIZE, LES: LES, VARIANTS: VARIANTS, ARM_D: ARM_D,
+    blobPath: blobPath, lesionPath: lesionPath, metrics: metrics, rollAt: rollAt, bake: bake, drawView: drawView
+  };
+})();
+</script>
+<script>
+/* app.js — 간호사 폰: 홈 화면 → amor(카메라 → 사진 → 갤러리 · 보고) / 의사 폰: 잠금 화면 → 보고 → 답장
+   카메라가 앱의 첫 화면이다. 나머지는 모두 카메라에서 한 걸음씩 들어간다.
+   갤러리는 세 층이다: 병동 환자 목록 → 한 환자의 사진첩 → 사진 한 장.
+   카메라 왼쪽 아래(방금 읽은 환자의 마지막 사진)는 맨 아래 층으로, 오른쪽 아래(목록)는 맨 위 층으로 들어간다. */
+'use strict';
+var VF_W = 390, VF_H = 520;
+var MOTION = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+var DUR = { push: 340, pop: 320, fade: 220, zoom: 320, unzoom: 280 };
+
+function $(s, r) { return (r || document).querySelector(s); }
+function $all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function h(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function rad(d) { return d * Math.PI / 180; }
+function deg(r) { return r * 180 / Math.PI; }
+function lerp(a, b, u) { return a + (b - a) * u; }
+function cloneT(T) { return { cx: T.cx, cy: T.cy, w: T.w, th: T.th }; }
+function lerpT(A, B, u) { return { cx: lerp(A.cx, B.cx, u), cy: lerp(A.cy, B.cy, u), w: Math.exp(lerp(Math.log(A.w), Math.log(B.w), u)), th: lerp(A.th, B.th, u) }; }
+function easeIO(u) { u = clamp(u, 0, 1); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+function easeOut(u) { u = clamp(u, 0, 1); return 1 - Math.pow(1 - u, 3); }
+function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+function typing(e) { return !!e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName); }   // 글자를 적는 중에는 단축키를 받지 않는다
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function f1(x) { return x.toFixed(1); }
+function pop(el, cls) { if (!el || !MOTION) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function buzz(ms) { try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) { } }
+
+var IC = {
+  back: '<svg class="ic" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>',
+  right: '<svg class="ic" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
+  check: '<svg class="ic" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  grid: '<svg class="ic" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.6"/></svg>',
+  send: '<svg class="ic" viewBox="0 0 24 24"><path d="M20 4.5 10.5 14M20 4.5l-6 15-3.5-5.5L5 10.5z"/></svg>',
+  up: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5.5M6 11.500l6-6 6 6"/></svg>',
+  list: '<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4.5" width="5.5" height="5.5" rx="1.5"/><path d="M13 7.25h7"/><rect x="4" y="14" width="5.5" height="5.5" rx="1.5"/><path d="M13 16.75h7"/></svg>',
+  sig: '<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".8" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".8" fill="currentColor"/></svg>',
+  wifi: '<svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 10.8 6.3 8.4a3.2 3.2 0 0 1 4.4 0zM3.7 5.9a6.9 6.9 0 0 1 9.6 0l-1.5 1.5a4.8 4.8 0 0 0-6.6 0zM.9 3.2a10.9 10.9 0 0 1 15.2 0l-1.5 1.5a8.8 8.8 0 0 0-12.2 0z" fill="currentColor"/></svg>',
+  bat: '<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.2" fill="currentColor"/><path d="M24.5 4.5v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".45"/></svg>'
+};
+
+/* ───────────── 배치: 데스크톱 = 안내 패널 + 폰 / 모바일 = 화면 전체가 폰. 프로토타입 막대는 늘 폰 위에 ───────────── */
+var UI = { k: 1, embedded: false };
+function layout() {
+  var vw = window.innerWidth, vh = window.innerHeight, dev = $('#device'), box = $('#devBox'), root = document.documentElement;
+  var embedded = vw < 760 || vh < 640, PB = window.UT ? (embedded ? 58 : 72) : embedded ? 40 : 52, k, H, dw, dh;
+  UI.embedded = embedded; document.body.classList.toggle('embedded', embedded);
+  if (embedded) {
+    var ah = vh - PB;
+    k = Math.min(vw / 390, ah / 688);
+    H = clamp(Math.floor(ah / k), 688, 900);
+    dw = 390; dh = H;
+    root.style.setProperty('--sb', '0px'); dev.classList.remove('framed');
+  } else {
+    H = 844; dw = 390 + 24; dh = H + 24;
+    var side = vw >= 1040 && !window.UT; document.body.classList.toggle('noside', !side);
+    k = Math.min(1, (vh - 40 - PB) / dh, (vw - (side ? 336 + 72 + 48 : 48)) / dw);
+    root.style.setProperty('--sb', '50px'); dev.classList.add('framed');
+  }
+  root.style.setProperty('--H', H + 'px');
+  dev.style.transform = 'scale(' + k + ')';
+  box.style.width = Math.round(dw * k) + 'px'; box.style.height = Math.round(dh * k) + 'px';
+  UI.k = k;
+}
+/* 화면 좌표(축소된 기기 안의 논리 px)로 바꾸기 */
+function relRect(r) { var a = $('#app').getBoundingClientRect(), k = UI.k || 1; return { x: (r.left - a.left) / k, y: (r.top - a.top) / k, w: r.width / k, h: r.height / k }; }
+function centerOf(el) { var r = relRect(el.getBoundingClientRect()); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; }
+
+/* ───────────── 가상의 환자 · 주치의 · 사진 (실제 인물이 아니다) ─────────────
+   카메라 앞에 있는 환자는 늘 김영순 님이다(PT). 다른 두 환자는 오늘 아침에 이미 찍었고, 목록에서 기록만 본다. */
+var WARD = '71병동';
+var DOC = { name: '한정우', init: '한', role: '외과 · 주치의' };
+// 답장은 처방이 아니다. 처방은 EMR에서 내고, 여기서는 어떻게 할지만 알린다: 그대로 / 바꾼다(처방은 EMR) / 직접 본다.
+// 상처를 보고 내리는 결정은 드레싱만이 아니라서(괴사 조직 · 감염 · 삼출물 · 가장자리) 드레싱 이름을 박아 두지 않는다
+var REPLIES = ['그대로 유지', '처방 바꿀게요', '직접 볼게요'];
+var STD = { cx: 1200, cy: 1235, w: 440, th: 0 };      // 저장되는 표준 구도(3:4). AI가 모든 사진을 이 구도로 맞춘다
+var THUMB = { cx: 1200, cy: 1182, w: 300, th: 0 };    // 정사각 썸네일
+var RAW = { cx: 1330, cy: 1222, w: 680, th: rad(-13) };   // 오늘 카메라를 든 구도. 팔찌와 상처가 함께 보이고, 일부러 멀고 삐뚤다
+var ROLL0 = rad(-30), ROLL_OK = rad(8), ROLL_MIN = rad(-46), ROLL_MAX = rad(12);
+var BAND = [[1596, 1090], [1638, 1090], [1638, 1322], [1596, 1322]]; // 장면에 그려진 환자 팔찌의 네 귀퉁이
+// 같은 상처를 사흘마다 찍어 온 기록. T는 찍힌 그대로의 구도(찍을 때마다 거리·각도가 제각각), re는 그날 받은 답
+var DAYS = [
+  { variant: 'dA', date: '11월 26일', short: '11/26', dow: '목', day: 0, time: '오전 9:12', re: '직접 볼게요', T: { cx: 1214, cy: 1192, w: 760, th: rad(27) } },
+  { variant: 'dB', date: '11월 29일', short: '11/29', dow: '일', day: 3, time: '오전 9:30', re: '처방 바꿀게요', T: { cx: 1178, cy: 1158, w: 630, th: rad(-5) } },
+  { variant: 'd0', date: '12월 2일', short: '12/2', dow: '수', day: 6, time: '오전 9:05', re: '그대로 유지', T: { cx: 1232, cy: 1150, w: 560, th: rad(-40) } },
+  { variant: 'd1', date: '12월 5일', short: '12/5', dow: '토', day: 9, time: '오전 9:48', re: '그대로 유지', T: { cx: 1150, cy: 1216, w: 900, th: rad(11) } },
+  { variant: 'd2', date: '12월 8일', short: '12/8', dow: '화', day: 12, time: '오전 9:22', re: '그대로 유지', T: { cx: 1196, cy: 1180, w: 700, th: rad(-18) } }
+];
+// 병동의 다른 환자(병실 순). 사진은 scene.js의 다른 대상(b = 정강이, c = 오른팔)으로 그린다
+var PTS = [
+  { key: 'kim', name: '김영순', id: '10245678', room: '7102호', site: '왼팔 전완', live: true, days: DAYS },
+  { key: 'choi', name: '최동식', id: '10311204', room: '7105호', site: '오른쪽 정강이', days: [
+    { variant: 'e0', date: '12월 5일', short: '12/5', dow: '토', day: 0, time: '오전 8:40', re: '직접 볼게요', T: { cx: 1215, cy: 1195, w: 620, th: rad(-22) } },
+    { variant: 'e1', date: '12월 7일', short: '12/7', dow: '월', day: 2, time: '오전 8:52', re: '그대로 유지', T: { cx: 1180, cy: 1170, w: 560, th: rad(9) } },
+    { variant: 'e2', date: '12월 9일', short: '12/9', dow: '수', day: 4, time: '오전 8:47', re: '그대로 유지', T: { cx: 1225, cy: 1200, w: 640, th: rad(26) } },
+    { variant: 'e3', date: '12월 11일', short: '오늘', dow: '금', day: 6, time: '오전 8:50', re: '직접 볼게요', reAt: '오전 9:02', T: { cx: 1190, cy: 1185, w: 600, th: rad(-12) } }
+  ] },
+  { key: 'oh', name: '오현석', id: '10388121', room: '7108호', site: '오른팔 전완', days: [
+    { variant: 'f0', date: '12월 11일', short: '오늘', dow: '금', day: 0, time: '오전 9:10', re: '처방 바꿀게요', reAt: '오전 9:21', T: { cx: 1210, cy: 1180, w: 600, th: rad(17) } }
+  ] }
+];
+var PT = PTS[0];   // 카메라 앞의 환자
+function ptBy(key) { for (var i = 0; i < PTS.length; i++) if (PTS[i].key === key) return PTS[i]; return PT; }
+var S, swapping = false;
+function fresh() {
+  return { who: 'nurse', launched: false, pt: false, roll: ROLL0, today: null, sent: false, replied: false, reply: '', note: '', delivered: false, unread: false,
+    hintDone: false, docNotified: false, at: { nurse: { scr: 'os' }, doc: { scr: 'lock' } }, notiT: 0, delT: 0 };
+}
+function daysOf(pt) { return pt.live && S.today ? pt.days.concat([S.today]) : pt.days.slice(); }
+function ALL() { return daysOf(PT); }
+var MET = {};
+function met(v) { return MET[v] || (MET[v] = Scene.metrics(v)); }
+function rollS(p) { return p.roll ? Scene.rollAt(Scene.LES.x, Scene.LES.y, p.roll).s : 1; }
+function areaOf(p) { return met(p.variant).area * rollS(p); }       // 자세가 틀어지면 상처가 눌려 찍혀 면적이 작게 나온다
+function isOff(p) { return Math.abs(p.roll || 0) > ROLL_OK; }
+function pct(a, b) { return Math.round((b - a) / a * 100); }
+function dTxt(d) { return (d <= 0 ? '▼' : '▲') + Math.abs(d) + '%'; }
+function answer() { return S.reply || S.note; }   // 답의 첫 줄: 고른 답, 없으면 적은 말
+function clock() { return S.replied ? '9:44' : S.sent ? '9:42' : '9:41'; }
+
+/* ───────────── 그리기 도우미 ───────────── */
+function cv(T, variant, w, hh, roll, cls) {
+  var c = document.createElement('canvas'); c.width = w; c.height = hh; if (cls) c.className = cls;
+  Scene.drawView(c.getContext('2d'), w, hh, T, variant, roll || 0); return c;
+}
+function thumb(p, px) { return cv(THUMB, p.variant, px, px, p.roll); }
+function sceneTf(T, W, H) { return 'translate(' + (W / 2) + ' ' + (H / 2) + ') rotate(' + deg(T.th).toFixed(3) + ') scale(' + (W / T.w).toFixed(5) + ') translate(' + (-T.cx).toFixed(2) + ' ' + (-T.cy).toFixed(2) + ')'; }
+function patchTf(roll) { var p = Scene.rollAt(Scene.LES.x, Scene.LES.y, roll || 0); return 'translate(' + Scene.LES.x + ' ' + p.y.toFixed(2) + ') scale(1 ' + p.s.toFixed(4) + ') translate(' + (-Scene.LES.x) + ' ' + (-Scene.LES.y) + ')'; }
+function proj(p, T) { var dx = p[0] - T.cx, dy = p[1] - T.cy, c = Math.cos(T.th), s = Math.sin(T.th); return [(dx * c - dy * s) / T.w, (dx * s + dy * c) / T.w]; }
+/* 로고: 병원 초록 바탕 위에 지난 윤곽선(바깥 = 점선, 안 = 실선)과 가운데 빨간 상처 하나.
+   빨강과 초록은 색각에 따라 구분이 어려워서, 상처 둘레에 흰 테를 둘러 밝기로도 갈라 준다 */
+function logoSVG(px) {
+  var sw = Math.max(1.1, px / 30), k = (px * 0.0047).toFixed(4), L = Scene.LES;
+  function ring(m, op, dash) { return '<path d="' + Scene.blobPath(m) + '" fill="none" stroke="#fff" stroke-opacity="' + op + '" stroke-width="' + sw.toFixed(2) + '" vector-effect="non-scaling-stroke"' + (dash ? ' stroke-dasharray="' + (sw * 2.4).toFixed(1) + ' ' + (sw * 1.9).toFixed(1) + '"' : '') + '/>'; }
+  return '<svg viewBox="0 0 ' + px + ' ' + px + '" width="' + px + '" height="' + px + '" aria-hidden="true"><g transform="translate(' + (px / 2) + ' ' + (px / 2) + ') rotate(-16) scale(' + k + ') translate(' + (-L.x) + ' ' + (-L.y) + ')">' +
+    ring(1.34, 0.75, true) + ring(1.04, 0.95) +
+    '<path d="' + Scene.blobPath(0.74) + '" fill="#D2302C" stroke="#fff" stroke-width="' + (sw * 1.15).toFixed(2) + '" vector-effect="non-scaling-stroke"/></g></svg>';
+}
+/* 날짜별 면적 추이. 한 줄기(면적)라 범례 없이 처음과 끝에만 값을 적는다. 크기를 정직하게 보이려고 0부터 그린다 */
+function trendSVG(days) {
+  var W = 326, H = 104, L = 14, R = 14, Tp = 20, B = 22, n = days.length;
+  var as = days.map(areaOf), max = Math.max.apply(null, as) * 1.06;
+  function X(i) { return L + (W - L - R) * (n < 2 ? 0.5 : i / (n - 1)); }
+  function Y(a) { return Tp + (H - Tp - B) * (1 - a / max); }
+  var line = as.map(function (a, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(a).toFixed(1); }).join(' ');
+  var s = '<svg class="trend" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="날짜별 상처 면적: ' + days.map(function (p, i) { return p.short + ' ' + f1(as[i]) + '㎠'; }).join(', ') + '">' +
+    '<line class="t-g" x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/><line class="t-g" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(max / 1.06 / 2).toFixed(1) + '" y2="' + Y(max / 1.06 / 2).toFixed(1) + '"/>' +
+    '<path class="t-f" d="' + line + ' L' + X(n - 1).toFixed(1) + ' ' + (H - B) + ' L' + X(0).toFixed(1) + ' ' + (H - B) + ' Z"/><path class="t-l" d="' + line + '"/>';
+  days.forEach(function (p, i) {
+    var end = i === 0 || i === n - 1, anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle', lx = i === 0 ? X(i) - 5 : i === n - 1 ? X(i) + 6 : X(i);
+    s += '<circle class="t-d' + (i === n - 1 ? ' cur' : '') + (isOff(p) ? ' off' : '') + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(as[i]).toFixed(1) + '" r="' + (i === n - 1 ? 5.5 : 4) + '"/>';
+    if (end) s += '<text class="t-v' + (isOff(p) ? ' off' : '') + '" x="' + lx.toFixed(1) + '" y="' + (Y(as[i]) - 10).toFixed(1) + '" text-anchor="' + anchor + '">' + f1(as[i]) + '</text>';
+    s += '<text class="t-x' + (end ? ' on' : '') + '" x="' + lx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + esc(p.short) + '</text>';
+  });
+  return s + '</svg>';
+}
+
+/* ───────────── 화면 전환 · 시계 · 안내 단계 · 프로토타입 막대 ───────────── */
+var cleanup = [];
+/* anim: push(오른쪽에서) · pop(뒤로) · fade · zoom(누른 곳에서 커지며 열림) · unzoom(그 자리로 작아지며 닫힘) */
+function show(node, light, anim, origin) {
+  cleanup.forEach(function (f) { try { f(); } catch (e) { } }); cleanup = [];
+  var app = $('#app');
+  $all('.leaving, .launch', app).forEach(function (x) { x.remove(); });
+  var old = app.firstElementChild;
+  if (old && anim && MOTION) {
+    if (origin) { var o = origin.x.toFixed(0) + 'px ' + origin.y.toFixed(0) + 'px'; old.style.transformOrigin = o; node.style.transformOrigin = o; }
+    old.classList.add('leaving', 'out-' + anim); old.setAttribute('aria-hidden', 'true'); try { old.inert = true; } catch (e) { }
+    node.classList.add('in-' + anim);
+    app.insertBefore(node, app.firstChild);
+    setTimeout(function () { if (old.parentNode) old.remove(); node.classList.remove('in-' + anim); node.style.transformOrigin = ''; }, (DUR[anim] || 300) + 40);
+  } else { app.innerHTML = ''; app.appendChild(node); }
+  var scr = $('#screen'); scr.classList.toggle('light', !!light); scr.classList.toggle('is-lock', node.classList.contains('lock'));
+  stepNow();
+  return node;
+}
+function nudge(on) { if (window.UT) UT.nudge(on); else $('#proto [data-a="sim"]').classList.toggle('nudge', on); }
+/* 글래스(기본 모습. 발표 중 G 키를 누르면 흰 면으로): 화면 뒤에 그 환자의 사진을 크게 흐려 깐다. 카메라는 검정 그대로 — 상처 색을 다른 색 옆에서 보지 않게 */
+function haze(node, p) { var c = cv({ cx: 830, cy: 1190, w: 340, th: rad(-8) }, p.variant, 78, 169, p.roll, 'haze'); c.setAttribute('aria-hidden', 'true'); node.insertBefore(c, node.firstChild); }
+function glass(on) { document.body.classList.toggle('glass', on); }
+function setClock() { $('#statusbar').innerHTML = '<span>' + clock() + '</span><span class="r">' + IC.sig + IC.wifi + IC.bat + '</span>'; }
+/* 왼쪽 안내: 지금 할 일 하나만 펼친다 */
+function stepNow() {
+  var n = !S.launched ? 0 : (!S.today || (!S.sent && S.at.nurse.scr === 'cam')) ? 1 : !S.sent ? 2 : !S.replied ? 3 : (S.delivered && !S.unread) ? 5 : 4;
+  $all('#nav li').forEach(function (li, i) { li.classList.toggle('done', i < n); li.classList.toggle('cur', i === n); });
+}
+function syncProto() {
+  $all('#proto [data-who]').forEach(function (b) {
+    var w = b.dataset.who, on = w === S.who;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (w === 'doc') b.disabled = !S.sent;
+    b.classList.toggle('new', !on && (w === 'doc' ? S.sent && !S.replied : S.replied && !S.delivered));
+  });
+}
+
+/* ───────────── 간호사 폰 홈 화면: 아이콘을 누르면 바로 카메라가 열린다 ───────────── */
+var OSAPPS = [
+  { n: '캘린더', c: '#FFFFFF', cal: 1 },
+  { n: '시계', c: '#13222C', w: 1, g: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>' },
+  { n: '날씨', c: '#DCEBF7', g: '<circle cx="9" cy="9" r="3.2"/><path d="M8.5 18.5h8a3.2 3.2 0 0 0 .3-6.4 4.6 4.6 0 0 0-8.7 1.3 2.6 2.6 0 0 0 .4 5.1z"/>' },
+  { n: '메모', c: '#F6EBDD', g: '<rect x="5.5" y="4.5" width="13" height="15" rx="2.2"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>' },
+  { n: '카메라', c: '#E3E8EC', g: '<path d="M4.5 9A1.5 1.5 0 0 1 6 7.5h2.2l1.2-2h5.2l1.2 2H18A1.5 1.5 0 0 1 19.5 9v8.5A1.5 1.5 0 0 1 18 19H6a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="13" r="3.3"/>' },
+  { n: '사진', c: '#E7E1F8', g: '<rect x="4.5" y="5.5" width="15" height="13" rx="2.4"/><circle cx="9" cy="10" r="1.6"/><path d="m5 16.5 4.2-4 3.3 3 2.5-2.2 4 3.7"/>' },
+  { n: '지도', c: '#DDEBD8', g: '<path d="M12 20.5s6-5.6 6-10.500a6 6 0 0 0-12 0c0 4.900 6 10.500 6 10.500z"/><circle cx="12" cy="10" r="2.2"/>' },
+  { n: '메신저', c: '#FFE3D6', badge: 37, g: '<path d="M5 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-5.5L8 19.2V16H7a2 2 0 0 1-2-2z"/>' },
+  { n: '설정', c: '#D7DDE2', g: '<path d="M5 8.5h7M16.5 8.5H19M5 15.5h2.5M12 15.5h7"/><circle cx="14.2" cy="8.5" r="2.2"/><circle cx="9.8" cy="15.5" r="2.2"/>' },
+  { n: '계산기', c: '#22323D', w: 1, g: '<rect x="6" y="4.5" width="12" height="15" rx="2.4"/><path d="M9 8.5h6"/><path d="M9 12.5h.01M12 12.5h.01M15 12.5h.01M9 16h.01M12 16h.01M15 16h.01" stroke-width="2.4"/>' },
+  { n: '파일', c: '#DCEBF7', g: '<path d="M4.5 8A1.5 1.5 0 0 1 6 6.5h3.4l1.8 2H18a1.5 1.5 0 0 1 1.5 1.5v6.5A1.5 1.5 0 0 1 18 18H6a1.5 1.5 0 0 1-1.5-1.5z"/>' },
+  { n: 'amor', me: 1 }
+];
+var OSDOCK = [
+  { n: '전화', c: '#CFEFD9', g: '<path d="M7.5 4.5h2l1.2 3.6-1.6 1.2a9.5 9.5 0 0 0 5.6 5.6l1.2-1.6 3.6 1.2v2a1.5 1.5 0 0 1-1.6 1.5A13.5 13.5 0 0 1 6 6.1 1.5 1.5 0 0 1 7.5 4.5z"/>' },
+  { n: '메일', c: '#D6E6FF', g: '<rect x="4.5" y="6.5" width="15" height="11" rx="2"/><path d="m5 8 7 5.5L19 8"/>' },
+  { n: '브라우저', c: '#FFFFFF', g: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.8 2.8 2.8 14.2 0 17M12 3.5c-2.8 2.8-2.8 14.2 0 17"/>' },
+  { n: '음악', c: '#FAD9E4', g: '<path d="M9.5 17.5v-11l9-2v11"/><circle cx="7.5" cy="17.5" r="2.2"/><circle cx="16.5" cy="15.5" r="2.2"/>' }
+];
+function osAppHTML(a, dock) {
+  if (a.me) return '<button class="os-app me' + (S.launched ? '' : ' first') + '" data-a="open" aria-label="amor 열기"><span class="os-ic amul">' + logoSVG(62) + (S.delivered && S.unread ? '<em class="os-badge">1</em>' : '') + '</span><span class="os-lab">amor</span></button>';
+  var inner = a.cal ? '<span class="os-cal"><small>금</small><b>11</b></span>' : '<svg viewBox="0 0 24 24">' + a.g + '</svg>';
+  return '<button class="os-app" data-a="deco" aria-label="' + a.n + '"><span class="os-ic' + (a.w ? ' w' : '') + '" style="background:' + a.c + '">' + inner + (a.badge ? '<em class="os-badge">' + a.badge + '</em>' : '') + '</span>' + (dock ? '' : '<span class="os-lab">' + a.n + '</span>') + '</button>';
+}
+function launch(el) {
+  if ($('#app .launch')) return;
+  var first = !S.launched; S.launched = true;
+  var next = function () { if (first) splash(); else Cam.open({ boot: true }); };
+  if (!MOTION || !Element.prototype.animate) { next(); return; }
+  var r = relRect(el.getBoundingClientRect()), Hh = $('#app').offsetHeight;
+  var ov = h('<div class="launch' + (first ? '' : ' re') + '">' + (first ? logoSVG(88) : '') + '</div>');
+  $('#app').appendChild(ov);
+  ov.animate([
+    { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', borderRadius: '18px', opacity: 0.6 },
+    { left: '0px', top: '0px', width: '390px', height: Hh + 'px', borderRadius: '0px', opacity: 1 }
+  ], { duration: 400, easing: 'cubic-bezier(.3,.7,.1,1)', fill: 'forwards' }).onfinish = next;
+}
+var OS = {
+  home: function (anim) {
+    S.at.nurse = { scr: 'os' };
+    var node = h('<div class="scr os"><div class="os-grid">' + OSAPPS.map(function (a) { return osAppHTML(a); }).join('') + '</div>' +
+      '<div class="os-dots"><i class="on"></i><i></i></div>' +
+      '<div class="os-dock">' + OSDOCK.map(function (a) { return osAppHTML(a, true); }).join('') + '</div><div class="homebar"><i></i></div></div>');
+    node.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      if (b.dataset.a === 'open') launch($('.os-ic', b)); else pop($('.os-ic', b), 'nope');   // 다른 앱은 장식이라 고개만 젓는다
+    });
+    show(node, false, anim);
+  }
+};
+/* 스플래시: 이름(amor = 사랑)과 한 문장(아물 때까지), 상징(아물어 가는 윤곽선)만. 처음 열 때 한 번 */
+function splash() {
+  var vs = ['dA', 'dB', 'd0', 'd1', 'd2', 'd3'], op = [0.2, 0.3, 0.42, 0.56, 0.74], last = vs.length - 1;
+  var shape = vs.map(function (v) { return Scene.lesionPath(v); }), num = shape.map(function (d) { return d.match(/-?[\d.]+/g).map(Number); });
+  var rings = op.map(function (o, i) { return '<path class="sp-ring" style="--o:' + o + '" stroke-width=".9"' + (i < 2 ? ' stroke-dasharray="4 3.2"' : '') + ' d="' + shape[i] + '"/>'; }).join('') + '<path class="sp-core" stroke-width="1.6" d="' + shape[MOTION ? 0 : last] + '"/>';
+  var node = h('<div class="scr sp"><div class="sp-top"><div class="sp-word">amor</div><p class="sp-tag">내 환자의 상처가 아물 때까지</p></div>' +
+    '<div class="sp-hero"><svg class="sp-rings" viewBox="0 0 390 440" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(195 178) scale(1.42) rotate(-14) translate(-1200 -1172)">' + rings + '</g></svg></div><div class="homebar"><i></i></div></div>');
+  show(node, false);
+  var core = $('.sp-core', node), line = $all('.sp-ring', node), raf = 0, t0 = now();
+  function shrink() {   // p: 0(첫날) → 5(오늘). 두 날의 윤곽선 사이를 이어 그린다
+    var p = easeIO((now() - t0 - 220) / 1050) * last, k = Math.min(Math.floor(p), last - 1), f = p - k, m = num[k], n = num[k + 1], x = 0;
+    core.setAttribute('d', shape[0].replace(/-?[\d.]+/g, function () { var v = m[x] + (n[x] - m[x]) * f; x++; return v.toFixed(1); }));
+    line.forEach(function (l, i) { if (p > i + 0.12) l.classList.add('on'); });
+    if (p < last) raf = requestAnimationFrame(shrink);
+  }
+  if (MOTION) shrink(); else line.forEach(function (l) { l.classList.add('on'); });
+  var done = false, go = function () { if (done) return; done = true; Cam.open({ anim: 'fade', boot: true }); };
+  var tm = setTimeout(go, MOTION ? 1850 : 900);
+  node.addEventListener('click', function (e) { if (e.target.closest('.homebar')) return; go(); });
+  cleanup.push(function () { done = true; clearTimeout(tm); cancelAnimationFrame(raf); });
+}
+
+/* ───────────── 카메라(앱의 첫 화면) ─────────────
+   구도(거리 · 기울기 · 위치)는 맞추지 않는다. 찍은 뒤 AI가 맞춘다.
+   아래 줄: 왼쪽 = 방금 읽은 환자의 마지막 사진(팔찌를 읽어야 생긴다), 가운데 = 셔터, 오른쪽 = 병동 환자 목록(환자가 없어도 열린다).
+   찍기 전에 카메라가 보는 것은 사진으로는 고칠 수 없는 것뿐: 맞는 환자인지(팔찌), 상처와 눈금자가 보이는지, 팔 자세가 지난번과 같은지.
+   자세 안내: 점선(지난번 윤곽)은 화면이 아니라 팔에 붙어 있다. 팔을 돌려 상처(실선)가 점선 안에 오면 같은 자세다.
+   시뮬레이션: 화면을 위아래로 끌면 환자 팔이 돌아간다(실제로는 간호사가 환자 팔을 바로 놓는 동작). 카메라는 손에 든 것처럼 조금 흔들린다. */
+var Cam = {
+  raf: 0, node: null, st: null, T: null, origin: null,
+  open: function (opt) {
+    opt = opt || {}; var self = this;
+    S.at.nurse = { scr: 'cam' };
+    var prev = DAYS[DAYS.length - 1], known = S.pt;
+    var node = h('<div class="scr cam' + (opt.boot ? ' boot' : '') + '">' +
+      '<div class="v-top"><span></span><div class="v-title' + (known ? ' on' : '') + '"><b>' + esc(PT.name) + ' · ' + esc(PT.site) + '</b><small>' + esc(PT.id) + ' · ' + (S.today ? '오늘 촬영함' : '지난 촬영 ' + esc(prev.short)) + '</small></div><span></span></div>' +
+      '<div class="vf" id="vf"><canvas id="vfc"></canvas>' +
+      '<svg class="marks" id="marks" viewBox="0 0 390 520" aria-hidden="true"><g id="mk-s"><path class="mk-goal-bg" d="' + Scene.lesionPath(prev.variant) + '"/><path class="mk-goal" d="' + Scene.lesionPath(prev.variant) + '"/>' +
+      '<rect class="mk-r" id="mk-r" x="1060" y="1244" width="282" height="52" rx="6"/><g id="mk-p"><path class="mk-w" d="' + Scene.lesionPath('d3') + '"/></g><path class="mk-arr" id="mk-arr" d=""/></g><polygon id="mk-band" points=""/></svg>' +
+      '<div class="cue hide" id="cue" role="status" aria-live="polite"></div>' +
+      '<div class="flash"></div></div>' +
+      '<div class="c-bot"><button class="thumb' + (known ? ' on' : '') + '" data-a="gallery" aria-label="지난 사진 보기"' + (known ? '' : ' disabled') + '></button>' +
+      '<button class="shutter wait" data-a="shoot" aria-label="셔터"><i></i><svg viewBox="0 0 86 86"><circle id="ring" cx="43" cy="43" r="40"/></svg></button><button class="lib" data-a="list" aria-label="병동 환자 목록">' + IC.list + '</button></div>' +
+      '<div class="homebar"><i></i></div></div>');
+    show(node, false, opt.anim, opt.origin); this.node = node;
+    if (opt.boot) setTimeout(function () { node.classList.remove('boot'); }, 900);
+    var cvs = $('#vfc', node), dpr = Math.min(window.devicePixelRatio || 1, 2.5), bw = clamp(Math.round(VF_W * Math.max(1, UI.k * dpr)), 390, 1000);
+    cvs.width = bw; cvs.height = Math.round(bw * VF_H / VF_W);
+    var ctx = cvs.getContext('2d'), T = this.T = cloneT(RAW);
+    var st = this.st = { phase: known ? 'wound' : 'band', roll: S.roll, t0: now(), last: 0, bandVis: !known, bandHold: 0, found: false, ok: null, everBad: false, hold: 0, drag: null, anim: null, done: false, ring: -1, cue: '', hintT: 0, wt: 0 };
+    var vf = $('#vf', node), marks = $('#marks', node), gS = $('#mk-s', node), gP = $('#mk-p', node), band = $('#mk-band', node), arr = $('#mk-arr', node), mkR = $('#mk-r', node);
+    var cue = $('#cue', node), ring = $('#ring', node), shut = $('.shutter', node), title = $('.v-title', node), th = $('.thumb', node);
+    function alive() { return node.isConnected && !node.classList.contains('leaving') && !st.done; }
+    function later(ms, fn) { setTimeout(function () { if (alive()) fn(); }, ms); }
+    function fillThumb() {
+      var a = ALL(); th.innerHTML = ''; th.appendChild(thumb(a[a.length - 1], 156));
+      if (S.delivered && S.unread) th.appendChild(h('<i class="dot"></i>'));
+    }
+    function setCue(text, ok) {
+      var key = text + '|' + (ok ? 1 : 0); if (key === st.cue) return; st.cue = key;
+      cue.textContent = text; cue.classList.remove('hide'); cue.classList.toggle('ok', !!ok); pop(cue, 'swap');
+    }
+    function setRing(p) { var v = Math.round(p * 500); if (v === st.ring) return; st.ring = v; ring.style.strokeDashoffset = (251.3 * (1 - p)).toFixed(1); }
+    function hintOff() { clearTimeout(st.hintT); nudge(false); S.hintDone = true; }
+    /* 상처 · 눈금자를 찾고, 지난번 윤곽(점선)을 팔 위에 띄운다 */
+    function findWound() {
+      st.phase = 'wound'; shut.classList.remove('wait'); setCue('상처를 찾는 중');
+      later(260, function () { marks.classList.add('w'); buzz(8); });
+      later(500, function () { marks.classList.add('r'); });
+      later(780, function () {
+        marks.classList.add('g'); st.phase = 'pose';
+        // 폰 안에는 조작 설명을 넣지 않는다. 5초 동안 움직임이 없을 때만 폰 바깥의 '시뮬레이션' 단추가 깜빡인다
+        if (Math.abs(st.roll) > ROLL_OK && !S.hintDone) st.hintT = setTimeout(function () { if (alive() && !S.hintDone && !st.drag) nudge(true); }, 5000);
+      });
+    }
+    /* 팔찌: 화면 안에 들어와 0.6초 머물면 환자를 알아본다 */
+    function bandTick(t, dt) {
+      var pts = BAND.map(function (q) { var v = proj(q, T); return [VF_W / 2 + v[0] * VF_W, VF_H / 2 + v[1] * VF_W]; });
+      var cx = (pts[0][0] + pts[2][0]) / 2, cy = (pts[0][1] + pts[2][1]) / 2;
+      band.setAttribute('points', pts.map(function (p) { var dx = p[0] - cx, dy = p[1] - cy, m = Math.hypot(dx, dy) || 1; return (p[0] + dx / m * 6).toFixed(1) + ',' + (p[1] + dy / m * 6).toFixed(1); }).join(' '));
+      if (st.found || t < 0.5) return;
+      band.classList.add('on'); st.bandHold += dt;
+      if (st.bandHold >= 600) {
+        st.found = true; S.pt = true; band.classList.add('ok'); buzz(15);
+        setCue(PT.name + ' 님 확인', true); title.classList.add('on');
+        th.disabled = false; th.classList.add('on'); fillThumb(); pop(th, 'popin');
+        later(820, function () { band.classList.remove('on'); findWound(); });
+        later(1100, function () { st.bandVis = false; });
+      }
+    }
+    /* 상처가 놓인 곳에서 놓여야 할 곳(점선)으로 가는 화살표 */
+    function arrow() {
+      var yc = Scene.rollAt(Scene.LES.x, Scene.LES.y, st.roll).y, yt = Scene.LES.y, x0 = Scene.LES.x - 104, dy = yt - yc;
+      if (Math.abs(dy) < 20) { if (arr.getAttribute('d')) arr.setAttribute('d', ''); return; }
+      var sg = dy > 0 ? 1 : -1, y1 = yt - sg * 3, bx = x0 - 28, my = (yc + y1) / 2;
+      var hx = x0 - bx, hy = y1 - my, hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;     // 끝점에서의 진행 방향
+      var L = Math.min(17, Math.abs(dy) * 0.45), c = Math.cos(0.5), s = Math.sin(0.5);
+      var w1x = x0 - L * (hx * c - hy * s), w1y = y1 - L * (hx * s + hy * c), w2x = x0 - L * (hx * c + hy * s), w2y = y1 - L * (-hx * s + hy * c);
+      arr.setAttribute('d', 'M' + x0 + ' ' + yc.toFixed(1) + ' Q' + bx + ' ' + my.toFixed(1) + ' ' + x0 + ' ' + y1.toFixed(1) +
+        ' M' + w1x.toFixed(1) + ' ' + w1y.toFixed(1) + ' L' + x0 + ' ' + y1.toFixed(1) + ' L' + w2x.toFixed(1) + ' ' + w2y.toFixed(1));
+    }
+    function poseTick(dt) {
+      var ok = Math.abs(st.roll) <= ROLL_OK;
+      if (ok !== st.ok) {
+        st.ok = ok; marks.classList.toggle('bad', !ok); shut.classList.toggle('ready', ok);
+        if (ok) { buzz(10); nudge(false); } else st.everBad = true;
+      }
+      // 자세를 방금 맞췄을 때만 저절로 찍는다. 이미 맞아 있던 채로 카메라를 열었다면 셔터를 기다린다
+      if (ok) setCue(st.everBad ? '그대로 멈춰 주세요' : '이대로 찍으면 돼요', true);   // 지금 할 일만 한마디로: 저절로 찍힐 때는 멈추기, 셔터를 기다릴 때는 찍기
+      else setCue('상처가 점선 안에 오게 환자의 팔을 돌려 주세요');
+      arrow();
+      if (ok && st.everBad && !st.drag && !st.anim) st.hold += dt; else st.hold = Math.max(0, st.hold - dt * 3);
+      var p = clamp(st.hold / 1000, 0, 1); setRing(p);
+      if (p >= 1) self.shoot(true);
+    }
+    function frame(ts) {
+      self.raf = requestAnimationFrame(frame);
+      var dt = st.last ? Math.min(64, ts - st.last) : 16; st.last = ts;
+      var t = (now() - st.t0) / 1000, k = MOTION ? 1 : 0;   // 손에 든 카메라의 잔흔들림
+      T.cx = RAW.cx + k * 6 * Math.sin(t * 0.9); T.cy = RAW.cy + k * 5 * Math.sin(t * 1.3 + 1); T.w = RAW.w * (1 + k * 0.006 * Math.sin(t * 1.1)); T.th = RAW.th + k * rad(0.5) * Math.sin(t * 0.7 + 2);
+      if (st.anim) { var a = st.anim, v = clamp((now() - a.t0) / a.ms, 0, 1); st.roll = S.roll = lerp(a.from, a.to, easeOut(v)); if (v >= 1) st.anim = null; }
+      Scene.drawView(ctx, cvs.width, cvs.height, T, 'd3', st.roll);
+      gS.setAttribute('transform', sceneTf(T, VF_W, VF_H)); gP.setAttribute('transform', patchTf(st.roll));
+      mkR.setAttribute('transform', 'translate(0 ' + (Scene.rollAt(Scene.LES.x, Scene.LES.y, st.roll).y - Scene.LES.y).toFixed(2) + ')');
+      if (st.bandVis) bandTick(t, dt);
+      if (st.phase === 'pose' && !st.done) poseTick(dt);
+    }
+    function settle() { if (Math.abs(st.roll) <= rad(13) && Math.abs(st.roll) > 0.001) st.anim = { from: st.roll, to: 0, t0: now(), ms: 240 }; }
+    function turn(dDeg) { st.anim = null; st.roll = S.roll = clamp(st.roll + rad(dDeg), ROLL_MIN, ROLL_MAX); hintOff(); }
+    // 화면을 끌면 환자 팔이 돈다. 팔 축에 수직인 방향의 움직임만 쓴다(상처가 손가락을 따라오는 방향)
+    vf.addEventListener('pointerdown', function (e) {
+      if (st.phase !== 'pose' || st.done) return;
+      st.drag = { x: e.clientX, y: e.clientY }; st.anim = null;
+      try { vf.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault();
+    });
+    vf.addEventListener('pointermove', function (e) {
+      if (!st.drag) return;
+      var kk = UI.k || 1, dx = (e.clientX - st.drag.x) / kk, dy = (e.clientY - st.drag.y) / kk; st.drag.x = e.clientX; st.drag.y = e.clientY;
+      if (dx || dy) turn((dx * -Math.sin(T.th) + dy * Math.cos(T.th)) * 0.42);
+    });
+    function up() { if (!st.drag) return; st.drag = null; settle(); }
+    vf.addEventListener('pointerup', up); vf.addEventListener('pointercancel', up); vf.addEventListener('lostpointercapture', up);
+    vf.addEventListener('wheel', function (e) { if (st.phase !== 'pose' || st.done) return; e.preventDefault(); turn(clamp(e.deltaY, -60, 60) * 0.09); clearTimeout(st.wt); st.wt = setTimeout(settle, 160); }, { passive: false });
+    function key(e) {
+      if (typing(e) || !alive() || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === ' ' || e.key === 'Enter') { if (e.target && e.target.tagName === 'BUTTON') return; e.preventDefault(); self.shoot(); }
+      else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && st.phase === 'pose') { e.preventDefault(); turn(e.key === 'ArrowDown' ? 4 : -4); settle(); }
+    }
+    document.addEventListener('keydown', key);
+    node.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      if (b.dataset.a === 'shoot') self.shoot();
+      else if (b.dataset.a === 'gallery') { self.origin = centerOf(th); Viewer.open({ anim: 'zoom', origin: self.origin }); }
+      else if (b.dataset.a === 'list') List.open({ anim: 'zoom', origin: centerOf(b) });
+    });
+    if (known) { fillThumb(); findWound(); } else setCue('환자 팔찌를 찾는 중');
+    this.raf = requestAnimationFrame(frame);
+    cleanup.push(function () { cancelAnimationFrame(self.raf); document.removeEventListener('keydown', key); clearTimeout(st.wt); clearTimeout(st.hintT); nudge(false); });
+  },
+  shoot: function (auto) {
+    var st = this.st, node = this.node; if (!st || st.done || !node || !node.isConnected) return;
+    if (st.phase === 'band') { pop($('.shutter', node), 'nope'); pop($('#cue', node), 'swap'); return; }   // 누구의 사진인지 모르면 찍지 않는다. 환자만 확인되면 상처를 못 찾아도 셔터는 늘 눌린다
+    st.done = true; buzz(18);
+    this.origin = centerOf($('.thumb', node));
+    __sig(1); S.today = { variant: 'd3', date: '12월 11일', short: '오늘', dow: '금', day: 15, time: '오전 9:41', T: cloneT(this.T), roll: Math.abs(st.roll) < rad(1.5) ? 0 : st.roll, auto: !!auto };
+    // 새로 찍으면 오늘 사진이 바뀌고, 보고는 다시 보내야 한다
+    S.sent = false; S.replied = false; S.reply = ''; S.note = ''; S.delivered = false; S.unread = false; S.docNotified = false; S.at.doc = { scr: 'lock' };
+    clearTimeout(S.delT); hideNoti(true); setClock(); syncProto();
+    Viewer.open({ intro: true });
+  }
+};
+
+/* ───────────── 사진(뷰어): 갤러리의 사진 한 장 ─────────────
+   어느 환자의 사진이든 같은 화면이다(opt.pt). 카메라에서 들어왔으면 뒤로 = 카메라, 사진첩에서 들어왔으면 뒤로 = 사진첩(opt.from). 사진첩의 뒤로는 갤러리에 들어온 곳(opt.root)이다.
+   찍은 직후에는 같은 자리에서 사진이 표준 구도로 돌아가 맞춰지고(AI 정렬), 아래 면이 올라온다.
+   모든 사진이 같은 구도라, 사진 줄을 누르거나 끌면 같은 자리에서 날짜만 바뀐다(슬라이더 · 좌우 분할 대신).
+   아래 면은 늘 '지금 보이는 사진'을 말한다: 직전 사진 대비 변화 → 사진 줄 → 그 사진의 보고.
+   role 'doc': 의사 폰. 같은 사진 · 같은 숫자를 보고, 아래에서 답장을 고른다. */
+var Viewer = {
+  api: null,
+  open: function (opt) {
+    opt = opt || {};
+    var doc = opt.role === 'doc', pt = doc ? PT : ptBy(opt.pt), album = !doc && opt.from === 'album', days = daysOf(pt), F = days.length - 1, first = opt.show == null ? F : clamp(opt.show, 0, F);
+    var mine = pt.live && !!S.today, intro = !!opt.intro && !doc && mine;   // mine: 마지막 사진이 방금 내가 찍은 사진이다(보고할 수 있다)
+    if (doc) S.at.doc = { scr: 'rep' }; else S.at.nurse = { scr: 'view', pt: pt.key, show: first, from: album ? 'album' : 'cam', root: album ? opt.root : 'cam' };
+    var node = h('<div class="scr vw' + (doc ? ' doc' : '') + (intro ? ' intro' : '') + '">' +
+      '<div class="v-top">' + (doc ? '<span></span>' : '<button class="tap" data-a="back" aria-label="' + (album ? '사진첩으로' : '카메라로') + '">' + IC.back + '</button>') +
+      '<div class="v-title"><b>' + esc(pt.name) + ' · ' + esc(pt.site) + '</b><small id="v-sub"></small></div>' +
+      (doc || album ? '<span></span>' : '<button class="tap" data-a="grid" aria-label="이 환자의 모든 사진">' + IC.grid + '</button>') + '</div>' +
+      '<div class="vf" id="v-photo"><svg class="marks" viewBox="0 0 390 520" aria-hidden="true"><g id="v-g"><path class="o-prev-bg" d=""/><path class="o-prev" d=""/><g id="v-p"><path class="o-cur" d=""/></g></g></svg>' +
+      '<div class="v-leg"></div><div class="cue hide" id="v-cue">같은 구도로 맞추는 중</div><div class="flash"></div></div>' +
+      '<div class="v-sheet"><div class="m-row"></div><div class="film" role="tablist" aria-label="날짜별 사진">' +
+      days.map(function (p, i) { return '<button class="f-t" role="tab" data-i="' + i + '" aria-label="' + esc(p.date) + ' 사진"><span>' + esc(p.short) + '</span></button>'; }).join('') + '</div>' +
+      (doc ? '<div class="reply"></div>' : '<div class="act"></div>') + '<div class="homebar"><i></i></div></div></div>');
+    var photo = $('#v-photo', node), marks = $('.marks', node), gS = $('#v-g', node), gP = $('#v-p', node), oCur = $('.o-cur', node), oPrev = $('.o-prev', node), oPrevBg = $('.o-prev-bg', node);
+    var leg = $('.v-leg', node), sub = $('#v-sub', node), mrow = $('.m-row', node), film = $('.film', node), act = $('.act', node), rep = $('.reply', node);
+    var tabs = $all('.f-t', node), layers = [], st = { d: -1, pick: '' }, landed = !intro, raf = 0, warmT = 0;
+    tabs.forEach(function (b, i) { b.insertBefore(thumb(days[i], 92), b.firstChild); });
+    gS.setAttribute('transform', sceneTf(STD, VF_W, VF_H));
+    function layer(i) { if (!layers[i]) { layers[i] = cv(STD, days[i].variant, 780, 1040, days[i].roll, 'v-c'); photo.insertBefore(layers[i], marks); } return layers[i]; }
+
+    function metricHTML(i) {
+      var p = days[i];
+      if (i === 0) return '<div class="m-big"><b>' + f1(areaOf(p)) + '</b><i class="u">cm²</i></div><div class="m-tx"><b>첫 촬영</b><small>기준</small></div>';
+      var q = days[i - 1], a0 = areaOf(q), a1 = areaOf(p), n = pct(a0, a1), off = isOff(p);
+      return '<div class="m-big ' + (off ? 'unsure' : n <= 0 ? 'good' : 'bad') + '"><span>' + (n <= 0 ? '▼' : '▲') + '</span><b class="num">' + Math.abs(n) + '</b><i>%</i></div>' +
+        '<div class="m-tx"><b>' + (off ? '자세가 달라 정확하지 않아요' : (p.day - q.day) + '일 전보다 ' + (n <= 0 ? '작아졌어요' : '커졌어요')) + '</b><small>' + f1(a0) + ' → ' + f1(a1) + ' cm²</small></div>';
+    }
+    function statHTML(t, s, wait) { return '<div class="stat' + (wait ? ' wait' : '') + '"><span class="ava">' + DOC.init + '</span><div><b>' + esc(t) + '</b><small>' + esc(s) + '</small></div></div>'; }
+    /* 간호사: 이 사진의 보고. 오늘 사진이면 보내기 → 기다림 → 답, 지난 사진이면 그날 받은 답 */
+    function replySub(text, when, today) { return DOC.name + ' 교수 · ' + when + (today && text === REPLIES[1] ? ' · 처방은 EMR에서' : ''); }
+    function actHTML(i) {
+      var p = days[i];
+      if (!(mine && i === F)) return statHTML(p.re, replySub(p.re, p.reAt || p.short, !!p.reAt));
+      if (!S.sent) return isOff(p) ? '<button class="btn ghost" data-a="report">그대로 보고</button><button class="btn" data-a="retake">다시 찍기</button>' : '<button class="btn" data-a="report">' + IC.send + '주치의에게 보고</button>';
+      if (S.delivered) {
+        if (!S.reply || !S.note) return statHTML(answer(), replySub(S.reply, '오전 9:44', true));
+        return '<div class="stat"><span class="ava">' + DOC.init + '</span><div><b>' + esc(S.reply) + '<i>오전 9:44' + (S.reply === REPLIES[1] ? ' · 처방은 EMR에서' : '') + '</i></b><small>“' + esc(S.note) + '”</small></div></div>';
+      }
+      return statHTML(DOC.name + ' 교수에게 보냈어요', '오전 9:42 · 답을 기다리는 중', true);
+    }
+    /* 의사: 세 가지 중에 고르거나, 덧붙일 말을 적거나, 둘 다. 고른 것만으로는 가지 않고 보내기를 눌러야 간다(잘못 누른 한 번이 답이 되지 않게) */
+    function replyHTML() {
+      return '<div class="chs' + (S.replied ? ' sent' : '') + '" role="group" aria-label="답장 고르기">' + REPLIES.map(function (r) {
+        var on = r === (S.replied ? S.reply : st.pick);
+        return '<button class="ch' + (on ? ' on' : '') + '" aria-pressed="' + on + '"' + (S.replied ? ' disabled' : '') + '>' + r + '</button>';
+      }).join('') + '</div>' + (S.replied ? '<div class="btn done" role="status">' + IC.check + '<span>' + (S.note ? '“' + esc(S.note) + '” 보냄' : '답장 보냄 · 오전 9:44') + '</span></div>'
+        : '<form class="say"><input type="text" maxlength="24" placeholder="덧붙일 말 (선택)" aria-label="덧붙일 말 (선택)" autocomplete="off" enterkeyhint="send"><button type="submit" class="go" aria-label="답장 보내기" disabled>' + IC.up + '</button></form>');
+    }
+    function canSend() { var b = $('.go', rep); if (b) b.disabled = !(st.pick || $('.say input', rep).value.trim()); }
+    function setDay(i, user, force) {
+      if (i === st.d && !force) return;
+      var was = st.d, p = days[i], q = i > 0 ? days[i - 1] : null, off = isOff(p); st.d = i;
+      if (landed) { layer(i).classList.add('on'); if (was !== i && layers[was]) layers[was].classList.remove('on'); }
+      oCur.setAttribute('d', Scene.lesionPath(p.variant)); gP.setAttribute('transform', patchTf(p.roll || 0));
+      if (q) { oPrev.setAttribute('d', Scene.lesionPath(q.variant)); oPrevBg.setAttribute('d', Scene.lesionPath(q.variant)); }
+      marks.classList.toggle('noprev', !q || !landed); marks.classList.toggle('off', off);
+      leg.className = 'v-leg' + (off ? ' off' : '');
+      leg.innerHTML = '<span><i class="l-cur"></i>' + esc(p.short) + '</span>' + (q ? '<span><i class="l-prev"></i>' + esc(q.short) + '</span>' : '');
+      sub.textContent = doc ? WARD + ' 보고 · 오전 9:42' : p.date + ' ' + p.dow + '요일 · ' + p.time;
+      mrow.innerHTML = metricHTML(i);
+      tabs.forEach(function (b, j) { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+      if (!doc) {
+        act.innerHTML = actHTML(i); S.at.nurse.show = i;
+        if (mine && i === F && S.delivered && S.unread) { S.unread = false; stepNow(); }   // 답을 봤다
+      }
+      if (user) buzz(6);
+    }
+    function countUp() {
+      var el = $('.m-big .num', mrow); if (!el || !MOTION) return;
+      var n = +el.textContent, t0 = now() + 150; el.textContent = '0';
+      (function step() { var u = clamp((now() - t0) / 560, 0, 1); el.textContent = Math.round(n * easeOut(u)); if (u < 1 && el.isConnected) requestAnimationFrame(step); })();
+    }
+    function warm() { var i = 0; (function next() { while (i <= F && layers[i]) i++; if (i > F || !node.isConnected) return; layer(i); warmT = setTimeout(next, 30); })(); }
+
+    setDay(first);
+    if (doc) rep.innerHTML = replyHTML();
+
+    /* 찍은 직후: 삐뚤게 찍힌 사진이 같은 자리에서 지난 사진과 같은 구도로 돌아가 맞는다. 사용자는 보기만 한다 */
+    var land = function () { };
+    if (intro) {
+      var t = S.today, live = document.createElement('canvas'), ctx = live.getContext('2d'), T = cloneT(t.T), t0 = now(), vcue = $('#v-cue', node);
+      var A = MOTION ? 320 : 0, B = MOTION ? 1420 : 60;
+      live.width = 780; live.height = 1040; photo.insertBefore(live, marks);
+      var draw = function () { Scene.drawView(ctx, 780, 1040, T, t.variant, t.roll || 0); gS.setAttribute('transform', sceneTf(T, VF_W, VF_H)); };
+      land = function () {
+        if (landed) return; landed = true; cancelAnimationFrame(raf);
+        gS.setAttribute('transform', sceneTf(STD, VF_W, VF_H)); layer(F).classList.add('on'); live.remove();
+        marks.classList.remove('noprev'); vcue.classList.add('hide'); node.classList.remove('intro'); buzz(12);
+        countUp(); warmT = setTimeout(warm, 520);
+      };
+      draw(); pop($('.flash', node), 'go'); if (!MOTION) $('.flash', node).classList.add('go');
+      (function frame() {
+        if (landed) return; raf = requestAnimationFrame(frame);
+        var e = now() - t0;
+        if (e > 180) vcue.classList.remove('hide');
+        if (e >= A) { var u = easeIO((e - A) / (B - A)); T = lerpT(t.T, STD, u); draw(); if (u > 0.55) marks.classList.remove('noprev'); }
+        if (e >= B) land();
+      })();
+    } else warmT = setTimeout(warm, 380);
+
+    /* 사진 줄: 누르면 그 날짜, 누른 채 끌면 날짜를 따라 넘어간다 */
+    var scrub = false;
+    function pick(e) { var r = film.getBoundingClientRect(); return clamp(Math.floor((e.clientX - r.left) / r.width * days.length), 0, F); }
+    film.addEventListener('pointerdown', function (e) { if (!landed) return; scrub = true; try { film.setPointerCapture(e.pointerId); } catch (x) { } setDay(pick(e), true); e.preventDefault(); });
+    film.addEventListener('pointermove', function (e) { if (scrub) setDay(pick(e), true); });
+    function scrubEnd() { scrub = false; }
+    film.addEventListener('pointerup', scrubEnd); film.addEventListener('pointercancel', scrubEnd); film.addEventListener('lostpointercapture', scrubEnd);
+    film.addEventListener('click', function (e) { if (e.detail !== 0) return; var b = e.target.closest('.f-t'); if (b) setDay(+b.dataset.i, true); });   // 키보드
+
+    /* 보고 시트: 누구에게 무엇이 가는지 보여 주고, 보낸다 */
+    var closeSheet = null;
+    function reportSheet() {
+      if (closeSheet) return;
+      var t = days[F], q = days[F - 1], n = pct(areaOf(q), areaOf(t)), off = isOff(t);
+      var s = h('<div class="sheet-wrap"><div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-label="주치의에게 보고"><button class="grab" data-a="close" aria-label="닫기"></button>' +
+        '<div class="to"><span class="ava">' + DOC.init + '</span><div><b>' + esc(DOC.name) + ' 교수에게 보고</b><small>' + esc(DOC.role) + '</small></div></div>' +
+        '<div class="pv"><div class="pv-ph"><figure data-p="a"><figcaption>' + esc(q.short) + '</figcaption></figure>' + IC.right + '<figure data-p="b"><figcaption>오늘</figcaption></figure></div>' +
+        '<div class="pv-tx"><b>' + dTxt(n) + '</b><span>' + f1(areaOf(q)) + ' → ' + f1(areaOf(t)) + ' cm²</span>' + (off ? '<small>자세가 달라 참고치</small>' : '') + '</div></div>' +
+        '<button class="btn" data-a="send">보내기</button></div></div>');
+      $('figure[data-p="a"]', s).insertBefore(thumb(q, 148), $('figure[data-p="a"]', s).firstChild);
+      $('figure[data-p="b"]', s).insertBefore(thumb(t, 148), $('figure[data-p="b"]', s).firstChild);
+      node.appendChild(s);
+      closeSheet = function (then) {
+        if (s.classList.contains('out')) return; s.classList.add('out');
+        setTimeout(function () { s.remove(); closeSheet = null; if (then && node.isConnected) then(); }, MOTION ? 240 : 0);
+      };
+      s.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var b = e.target.closest('[data-a]'); if (!b || s.classList.contains('busy')) return;
+        if (b.dataset.a === 'close') closeSheet();
+        else if (b.dataset.a === 'send') {
+          s.classList.add('busy'); b.innerHTML = '<i class="spin"></i>보내는 중';
+          setTimeout(function () {
+            if (!node.isConnected) return;
+            S.sent = true; S.replied = false; S.reply = ''; S.note = ''; S.delivered = false; S.unread = false; S.docNotified = false; S.at.doc = { scr: 'lock' };
+            setClock(); buzz(14);
+            closeSheet(function () { setDay(F, false, true); pop(act, 'in'); syncProto(); stepNow(); });
+          }, MOTION ? 650 : 0);
+        }
+      });
+    }
+    function sendReply(b) {
+      var inp = $('.say input', rep), note = inp ? inp.value.trim() : '';
+      if (!(st.pick || note) || S.replied || b.classList.contains('busy')) return;
+      b.classList.add('busy'); b.innerHTML = '<i class="spin"></i>'; inp.blur(); inp.readOnly = true;
+      setTimeout(function () {
+        if (!node.isConnected) return;
+        __ev('의사 답'); S.replied = true; S.reply = st.pick; S.note = note; S.delivered = false; S.unread = true;
+        setClock(); buzz(14); rep.innerHTML = replyHTML(); syncProto(); stepNow();
+      }, MOTION ? 550 : 0);
+    }
+    node.addEventListener('click', function (e) {
+      if (!landed) { land(); return; }
+      var c = e.target.closest('.ch');
+      if (c && !S.replied) {
+        st.pick = st.pick === c.textContent ? '' : c.textContent;   // 다시 누르면 풀린다
+        $all('.ch', rep).forEach(function (x) { var on = x.textContent === st.pick; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        canSend(); buzz(6); return;
+      }
+      var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a;
+      if (a === 'back') {
+        if (album) Grid.open({ pt: pt.key, root: opt.root, anim: opt.origins ? 'unzoom' : 'pop', origin: opt.origins && opt.origins[st.d] });   // 보던 날짜의 칸으로 작아지며 닫힌다
+        else Cam.open({ anim: 'unzoom', origin: Cam.origin || thumbOrigin() });
+      }
+      else if (a === 'grid') Grid.open({ pt: pt.key, root: album ? opt.root : 'cam', anim: 'push' });
+      else if (a === 'report') reportSheet();
+      else if (a === 'retake') Cam.open({ anim: 'fade' });
+    });
+    if (doc) {
+      rep.addEventListener('input', canSend);
+      rep.addEventListener('submit', function (e) { e.preventDefault(); sendReply($('.go', rep)); });
+    }
+    function key(e) {
+      if (typing(e) || !node.isConnected || node.classList.contains('leaving') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Escape' && closeSheet) closeSheet();
+      else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && landed && !closeSheet) { e.preventDefault(); setDay(clamp(st.d + (e.key === 'ArrowRight' ? 1 : -1), 0, F), true); }
+    }
+    document.addEventListener('keydown', key);
+    haze(node, days[F]);
+    show(node, false, opt.anim, opt.origin);
+    if (!doc && pt.live) Viewer.api = { refresh: function () { setDay(st.d, false, true); if (st.d === F) pop(act, 'flashin'); } };
+    cleanup.push(function () { landed = true; cancelAnimationFrame(raf); clearTimeout(warmT); document.removeEventListener('keydown', key); if (!doc) Viewer.api = null; });
+  }
+};
+/* 카메라의 갤러리 썸네일이 놓이는 자리(뷰어가 그리로 작아지며 닫힌다) */
+function thumbOrigin() {
+  var sb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb')) || 0, Hh = $('#app').offsetHeight;
+  return { x: 56, y: (sb + 572 + Hh - 22) / 2 - 8 };
+}
+function libOrigin() { var o = thumbOrigin(); return { x: 390 - o.x, y: o.y }; }   // 오른쪽 아래 목록 버튼의 자리
+
+/* ───────────── 병동 환자 목록: 갤러리의 맨 위 층 ─────────────
+   환자가 앞에 없어도 기록을 본다(스테이션에서, 주치의가 전화로 물어 올 때). 여기서는 보기만 한다.
+   찍을 환자는 목록에서 고르지 않는다. 카메라가 팔찌를 읽어 정한다. 그래서 다른 환자의 사진첩에 잘못 찍어 넣을 길이 없고, 목록에는 '촬영' 버튼이 없다.
+   순서는 병실 순(늘 같은 자리). 한 줄 = 최근 사진 · 이름과 부위 · 오늘 상태 · 직전 촬영 대비 변화. */
+var List = {
+  open: function (opt) {
+    opt = opt || {};
+    S.at.nurse = { scr: 'list' };
+    var done = PTS.filter(function (p) { return !p.live || !!S.today; }).length;
+    function rowHTML(pt) {
+      var d = daysOf(pt), n = d.length, last = d[n - 1], st, delta;
+      if (!pt.live) st = '<i class="mini">' + DOC.init + '</i>' + esc(last.re);
+      else if (!S.today) st = '<em>오늘 촬영 전</em>';
+      else if (!S.sent) st = '<em>보고 전</em>';
+      else if (!S.delivered) st = '답을 기다리는 중';
+      else st = '<i class="mini">' + DOC.init + '</i>' + esc(answer());
+      if (n < 2) delta = '<span class="r-d first">첫 촬영</span>';
+      else { var c = pct(areaOf(d[n - 2]), areaOf(last)); delta = '<span class="r-d ' + (isOff(last) ? 'unsure' : c <= 0 ? 'good' : 'bad') + '">' + dTxt(c) + '</span>'; }
+      return '<button class="row" data-k="' + pt.key + '"><span class="r-th">' + (pt.live && S.delivered && S.unread ? '<i class="dot"></i>' : '') + '</span>' +
+        '<span class="r-tx"><b>' + esc(pt.name) + '<i>' + esc(pt.site) + '</i></b><small>' + esc(pt.room) + ' · ' + st + '</small></span>' + delta + IC.right + '</button>';
+    }
+    var node = h('<div class="scr gl ls"><div class="v-top"><button class="tap lbl" data-a="back" aria-label="카메라로">' + IC.back + '카메라</button><div class="v-title"><b>' + esc(WARD) + '</b><small>오늘 ' + PTS.length + '명 중 ' + done + '명 촬영</small></div><span></span></div>' +
+      '<div class="scroll"><div class="ls-h"><span>병실 순</span><span>직전 촬영 대비</span></div><div class="rows">' + PTS.map(rowHTML).join('') + '</div></div><div class="homebar"><i></i></div></div>');
+    $all('.row', node).forEach(function (b, i) { var d = daysOf(PTS[i]); $('.r-th', b).appendChild(thumb(d[d.length - 1], 168)); });
+    node.addEventListener('click', function (e) {
+      var r = e.target.closest('.row'); if (r) { Grid.open({ pt: r.dataset.k, root: 'list', anim: 'push' }); return; }
+      if (e.target.closest('[data-a="back"]')) Cam.open({ anim: 'unzoom', origin: libOrigin() });
+    });
+    var kd = daysOf(PT); haze(node, kd[kd.length - 1]);
+    show(node, true, opt.anim, opt.origin);
+  }
+};
+
+/* ───────────── 사진첩: 한 환자, 한 상처의 모든 사진. 전부 같은 구도라 바둑판이 한 장처럼 보인다 ─────────────
+   '원본'으로 바꾸면 원래 얼마나 제각각이었는지(= AI가 무엇을 했는지) 보인다. 원본은 지우지 않는다.
+   뒤로 = 병동 환자 목록(한 층 위). 사진을 누르면 그 사진이 열리고, 거기서 뒤로 오면 다시 여기다. */
+var Grid = {
+  open: function (opt) {
+    opt = opt || {};
+    var pt = ptBy(opt.pt), days = daysOf(pt), F = days.length - 1, d = pct(areaOf(days[0]), areaOf(days[F])), off = isOff(days[F]);
+    var cam = opt.root === 'cam';   // 카메라에서 바로 들어왔으면 뒤로 = 카메라, 환자 목록에서 들어왔으면 뒤로 = 환자 목록
+    S.at.nurse = { scr: 'grid', pt: pt.key, root: opt.root };
+    // 사진이 한 장뿐이면 비교할 것이 없다: 면적만 적는다
+    var card = F === 0 ? '<div class="tc-h one"><div><small>첫 촬영</small><b class="unsure">' + f1(areaOf(days[0])) + '<i>cm²</i></b></div></div>'
+      : '<div class="tc-h"><div><small>' + days[F].day + '일 동안' + (off ? ' · 오늘은 자세가 달라 참고치' : '') + '</small><b class="' + (off ? 'unsure' : d > 0 ? 'bad' : '') + '">' + dTxt(d) + '</b></div><span>' + f1(areaOf(days[0])) + ' → ' + f1(areaOf(days[F])) + ' cm²</span></div>' + trendSVG(days);
+    var node = h('<div class="scr gl"><div class="v-top"><button class="tap lbl" data-a="back" aria-label="' + (cam ? '카메라로' : '병동 환자 목록으로') + '">' + IC.back + (cam ? '카메라' : esc(WARD)) + '</button><div class="v-title"><b>' + esc(pt.name) + ' · ' + esc(pt.site) + '</b><small>사진 ' + days.length + '장</small></div><span></span></div>' +
+      '<div class="scroll"><div class="tcard">' + card + '</div>' +
+      '<div class="seg"><button data-v="raw" aria-pressed="false">원본</button><button class="on" data-v="al" aria-pressed="true">정렬</button></div>' +
+      '<div class="g3">' + days.map(function (p, i) { return '<button class="g-t" data-i="' + i + '" aria-label="' + esc(p.date) + ' 사진"><span class="g-d">' + esc(p.short) + '</span></button>'; }).join('') + '</div>' +
+      '</div><div class="homebar"><i></i></div></div>');
+    var tiles = $all('.g-t', node).map(function (b, i) {
+      var c = document.createElement('canvas'); c.width = c.height = 220; b.insertBefore(c, b.firstChild);
+      return { p: days[i], ctx: c.getContext('2d') };
+    });
+    var mix = 0, raf = 0;   // 0 = 정렬, 1 = 원본
+    function paint() { tiles.forEach(function (t) { Scene.drawView(t.ctx, 220, 220, mix ? lerpT(THUMB, t.p.T, mix) : THUMB, t.p.variant, t.p.roll || 0); }); }
+    function setMode(raw) {
+      var from = mix, to = raw ? 1 : 0, t0 = now(); cancelAnimationFrame(raf);
+      if (!MOTION) { mix = to; paint(); return; }
+      (function step() { var u = clamp((now() - t0) / 560, 0, 1); mix = lerp(from, to, easeIO(u)); paint(); if (u < 1) raf = requestAnimationFrame(step); })();
+    }
+    paint();
+    node.addEventListener('click', function (e) {
+      var sg = e.target.closest('.seg button');
+      if (sg) { $all('.seg button', node).forEach(function (x) { var on = x === sg; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); setMode(sg.dataset.v === 'raw'); return; }
+      var g = e.target.closest('.g-t'); if (g) { Viewer.open({ pt: pt.key, from: 'album', root: opt.root, show: +g.dataset.i, anim: 'zoom', origin: centerOf(g), origins: $all('.g-t', node).map(centerOf) }); return; }
+      if (e.target.closest('[data-a="back"]')) { if (cam) Cam.open({ anim: 'unzoom', origin: Cam.origin || thumbOrigin() }); else List.open({ anim: 'pop' }); }
+    });
+    haze(node, days[F]);
+    show(node, true, opt.anim, opt.origin);
+    cleanup.push(function () { cancelAnimationFrame(raf); });
+  }
+};
+
+/* ───────────── 의사 폰: 잠금 화면에 보고가 도착한다 ───────────── */
+var Doc = {
+  lock: function (anim) {
+    S.at.doc = { scr: 'lock' };
+    var t = S.today, q = DAYS[DAYS.length - 1], n = t ? pct(areaOf(q), areaOf(t)) : 0;
+    var body = S.replied ? '답장 보냄 · ' + answer() : PT.site + ' 상처 ' + dTxt(n) + (t && isOff(t) ? ' · 자세가 달라 참고치' : ' · ' + (t ? t.day - q.day : 0) + '일 전 대비');
+    var node = h('<div class="scr lock"><div class="lk-time"><small>12월 11일 금요일</small><b>' + clock() + '</b></div><div class="lk-list">' +
+      (S.sent ? '<button class="noti' + (S.replied ? ' read' : '') + (S.docNotified ? '' : ' drop') + '" data-a="open"><span class="noti-ic">' + logoSVG(38) + '</span><span class="noti-tx"><b>' + esc(WARD) + ' · ' + esc(PT.name) + ' 님<small>' + (S.replied ? '오전 9:42' : '지금') + '</small></b><span>' + esc(body) + '</span></span></button>' : '') +
+      '</div><div class="homebar"><i></i></div></div>');
+    if (S.sent && !S.docNotified) { S.docNotified = true; buzz(20); }
+    node.addEventListener('click', function (e) { var b = e.target.closest('[data-a="open"]'); if (b) Viewer.open({ role: 'doc', anim: 'zoom', origin: centerOf(b) }); });
+    show(node, false, anim);
+  }
+};
+
+/* ───────────── 답 도착 알림 · 폰 바꾸기 ───────────── */
+function hideNoti(now_) {
+  var n = $('#noti .noti'); if (!n) return; clearTimeout(S.notiT);
+  if (now_) { n.remove(); return; }
+  n.classList.remove('on'); setTimeout(function () { if (n.parentNode) n.remove(); }, 520);
+}
+/* 의사의 답이 간호사 폰에 도착한다: 어느 화면에 있든 위에서 알림이 내려오고, 보고 있던 화면에도 바로 반영된다 */
+function deliver() {
+  if (!S.replied || S.delivered || S.who !== 'nurse') return;
+  S.delivered = true; buzz(20);
+  var box = $('#noti'); box.innerHTML = '';
+  var n = h('<button class="noti"><span class="noti-ic">' + logoSVG(38) + '</span><span class="noti-tx"><b>' + esc(DOC.name) + ' 교수<small>지금</small></b><span>' + esc(PT.name) + ' 님 · ' + esc([S.reply, S.note].filter(Boolean).join(' · ')) + '</span></span></button>');
+  box.appendChild(n); void n.offsetWidth; n.classList.add('on');
+  n.addEventListener('click', function () {
+    hideNoti(); var a = S.at.nurse, F = ALL().length - 1;
+    if (a.scr === 'view' && a.pt === PT.key && a.show === F && $('#app .vw')) return;     // 이미 그 사진을 보고 있다
+    S.launched = true; S.pt = true; Viewer.open({ show: F, anim: 'fade' });
+  });
+  S.notiT = setTimeout(hideNoti, 6500);
+  var a = S.at.nurse;
+  if (a.scr === 'view' && a.pt === PT.key && Viewer.api) Viewer.api.refresh();
+  else if (a.scr === 'cam') { var th = $('#app .cam .thumb'); if (th && !$('.dot', th)) th.appendChild(h('<i class="dot"></i>')); }
+  else if (a.scr === 'list' && $('#app .ls')) List.open({});
+  else if (a.scr === 'os' && $('#app .os')) OS.home();
+  stepNow();
+}
+function resume(who) {
+  var a = S.at[who];
+  if (who === 'doc') { if (a.scr === 'rep') Viewer.open({ role: 'doc' }); else Doc.lock(); return; }
+  if (a.scr === 'cam') Cam.open({}); else if (a.scr === 'view') Viewer.open({ pt: a.pt, show: a.show, from: a.from, root: a.root }); else if (a.scr === 'grid') Grid.open({ pt: a.pt, root: a.root }); else if (a.scr === 'list') List.open({}); else OS.home();
+}
+/* 프로토타입 조작: 간호사 폰 ↔ 의사 폰. 폰이 옆으로 비켜나고 다른 폰이 들어온다 */
+function switchTo(who) {
+  if (who === S.who || swapping || (who === 'doc' && !S.sent)) return;
+  hideNoti(true); clearTimeout(S.delT);
+  var dev = $('#device'), dir = who === 'doc' ? -1 : 1, k = UI.k || 1;
+  function swap() { S.who = who; dev.classList.toggle('doc', who === 'doc'); setClock(); syncProto(); resume(who); }
+  function after() { swapping = false; if (S.who === 'nurse' && S.replied && !S.delivered) S.delT = setTimeout(deliver, 750); }
+  if (!MOTION || !dev.animate) { swap(); after(); return; }
+  swapping = true;
+  dev.animate([{ transform: 'translateX(0) scale(' + k + ')', opacity: 1 }, { transform: 'translateX(' + (dir * 44) + 'px) scale(' + k + ')', opacity: 0 }], { duration: 170, easing: 'ease-in' }).onfinish = function () {
+    swap();
+    dev.animate([{ transform: 'translateX(' + (-dir * 44) + 'px) scale(' + k + ')', opacity: 0 }, { transform: 'translateX(0) scale(' + k + ')', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.85,.25,1)' }).onfinish = after;
+  };
+}
+
+/* ───────────── 시작 ───────────── */
+function resetAll() {
+  if (S) { clearTimeout(S.notiT); clearTimeout(S.delT); }
+  $('#noti').innerHTML = ''; S = fresh(); $('#device').classList.remove('doc'); setClock(); syncProto(); OS.home('fade');
+}
+function boot() {
+  S = fresh(); setClock(); layout(); Scene.bake(); syncProto();
+  $('#s-mark').innerHTML = logoSVG(46);
+  // 무대 뒤의 큰 윤곽선 무늬
+  var ks = [0.7, 1.15, 1.7, 2.35, 3.1, 4], sr = '<svg class="stage-rings" viewBox="0 0 1500 1500" aria-hidden="true"><g transform="translate(750 750) rotate(-14) scale(2.6) translate(-1200 -1172)" fill="none" stroke="currentColor">';
+  ks.forEach(function (k, i) { sr += '<path d="' + Scene.blobPath(k) + '" stroke-width="1.2" vector-effect="non-scaling-stroke" opacity="' + (0.75 - i * 0.1).toFixed(2) + '"' + (i % 2 ? ' stroke-dasharray="5 6"' : '') + '/>'; });
+  $('#stage').insertBefore(h(sr + '</g></svg>'), $('#stage').firstChild);
+  window.addEventListener('resize', function () { var f = document.activeElement; if (UI.embedded && f && /^(INPUT|TEXTAREA)$/.test(f.tagName)) return; layout(); });   // 휴대폰 자판이 올라온 동안에는 크기를 바꾸지 않는다
+  document.addEventListener('focusout', function (e) { if (UI.embedded && typing(e)) setTimeout(function () { window.scrollTo(0, 0); layout(); }, 120); }); window.addEventListener('orientationchange', function () { setTimeout(layout, 250); });
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('touchstart', function () { }, { passive: true }); // iOS Safari에서 :active 눌림 표시가 보이게
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  function goHome() {
+    var cur = $('#app').firstElementChild;
+    if (!cur || swapping || cur.classList.contains('os') || cur.classList.contains('lock') || $('.sheet-wrap', cur)) return;
+    if (S.who === 'doc') Doc.lock('fade'); else OS.home('fade');
+  }
+  // 어느 화면에서든 아래 홈 막대를 누르면 그 폰의 홈(간호사) · 잠금 화면(의사)으로
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#app .homebar')) goHome(); });
+  // 시뮬레이션 안내(폰 바깥): 막대의 '시뮬레이션'을 누르면 펼쳐지고, 바깥 아무 데나 누르면 닫힌다(누른 것은 그대로 전달된다)
+  var simPop = $('#simPop'), simBtn = $('#proto [data-a="sim"]');
+  function sim(on) { nudge(false); simPop.hidden = !on; simBtn.classList.toggle('on', on); simBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  $('#proto').addEventListener('click', function (e) {
+    var w = e.target.closest('[data-who]'); if (w) { switchTo(w.dataset.who); return; }
+    if (e.target.closest('[data-a="sim"]')) { sim(simPop.hidden); return; }
+    if (e.target.closest('[data-a="reset"]')) resetAll();
+  });
+  document.addEventListener('pointerdown', function (e) { if (!simPop.hidden && !(e.target.closest && e.target.closest('#simPop, [data-a="sim"]'))) sim(false); }, true);
+  // 다른 환자의 그림은 쉬는 틈에 미리 구워 둔다(목록을 처음 열 때 멈칫하지 않게)
+  setTimeout(function () { Scene.bake('b'); setTimeout(function () { Scene.bake('c'); }, 120); }, 1400);
+  // 발표할 때: R = 처음부터, H = 홈
+  if (!window.UT) document.addEventListener('keydown', function (e) {
+    if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape' && !simPop.hidden) sim(false);
+    else if (e.key === 'r' || e.key === 'R') resetAll(); else if (e.key === 'h' || e.key === 'H') goHome(); else if (e.key === 'g' || e.key === 'G') glass(!document.body.classList.contains('glass'));
+  });
+  glass(true);
+  if (window.UT) UT.boot(); else OS.home();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+</script>
+</body>
+</html>
