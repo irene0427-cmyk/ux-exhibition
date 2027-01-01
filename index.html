@@ -9,7 +9,7 @@
 @font-face{font-family:"Pretendard Variable";font-weight:45 920;font-display:block;src:url(f/PretendardVariable.woff2) format("woff2")}
 /* 글꼴과 첫 화면 썸네일이 준비되면 한 번에 나타남 */
 #app{transition:opacity .35s}.boot #app{opacity:0}
-:root{color-scheme:light;--bg:#f0f0f0;--ink:#111;--soft:#4d4d4d;--pale:#6a6d6e;--line:#111;--bad:#9c3328}
+:root{--pad:max(16px,5vw,calc((100vw - 1320px)/2));--in:min(90vw,1320px);color-scheme:light;--bg:#f0f0f0;--ink:#111;--soft:#4d4d4d;--pale:#6a6d6e;--line:#111;--bad:#9c3328}
 [data-tone]{background:var(--bg);color:var(--ink);--soft:#2e3133}
 [data-tone="1"]{--bg:#b4c7cc;--pale:#485255}[data-tone="2"]{--bg:#b7babb;--pale:#474a4b}[data-tone="3"]{--bg:#d2dde0;--pale:#576164}[data-tone="5"]{--bg:#d9dbdb;--pale:#5d6061}[data-tone="6"]{--bg:#c3ced1;--pale:#4f595c}[data-tone="7"]{--bg:#a3b7bd;--pale:#3a4447}[data-tone="8"]{--bg:#a8abac;--pale:#3b3e3f}
 [data-tone="4"]{--bg:#4d4d4d;--pale:#c0c3c4}[data-tone="0"]{--bg:#3a3a3a;--pale:#aeb1b2}[data-tone="4"],[data-tone="0"]{--ink:#fff;--soft:#e0e2e2;--line:#fff}
@@ -17,7 +17,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1,h2{font-weight:650;letter-spacing:-.035em;line-height:1.08}h3{font-size:18px;font-weight:700;letter-spacing:-.015em;line-height:1.35}
 a{color:inherit}button,input,textarea,select{font:inherit;color:inherit}
-.g{padding-inline:max(16px,5vw,calc((100vw - 1320px)/2))}
+.g{padding-inline:var(--pad)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border:1.5px solid var(--ink);border-radius:99px;background:var(--ink);color:var(--bg);font-weight:650;text-decoration:none;cursor:pointer}
 .btn.o{background:none;color:var(--ink)}.btn.s{min-height:44px;padding:6px 18px}.btn:disabled{opacity:.45;cursor:default}
 .txt{border:0;background:none;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;display:inline-flex;align-items:center}
@@ -57,9 +57,9 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .cat .top{display:flex;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;margin-bottom:clamp(22px,2.6vw,36px)}
 .cat h2{font-size:clamp(36px,4.8vw,64px)}.cat .top>div:first-child{flex:1 1 300px}.cat .top p{margin-top:12px;max-width:34em;font-size:16px;line-height:1.5}
 .rail.pan{cursor:grab}.rail.held{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;user-select:none}.rail.held a{pointer-events:none}
-.rail{--n:5.25;--gap:clamp(16px,2.1vw,30px);display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;margin-inline:calc(-1*max(16px,5vw,calc((100vw - 1320px)/2)));padding:8px max(16px,5vw,calc((100vw - 1320px)/2)) 24px;scroll-padding-inline:max(16px,5vw,calc((100vw - 1320px)/2))}
+.rail{--n:5.25;--gap:clamp(16px,2.1vw,30px);display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;margin-inline:calc(-1*var(--pad));padding:8px var(--pad) 24px;scroll-padding-inline:var(--pad)}
 .rail::-webkit-scrollbar{display:none}
-.it{flex:0 0 calc((min(90vw,1320px) - 5*var(--gap))/var(--n));scroll-snap-align:start;text-decoration:none;display:block}
+.it{flex:0 0 calc((var(--in) - 5*var(--gap))/var(--n));scroll-snap-align:start;text-decoration:none;display:block}
 .it h3{margin-top:22px;display:inline;box-shadow:none}.it .ph{margin-bottom:20px;transition:transform .25s}.it:hover .ph{transform:translateY(-6px)}
 .it p{font-size:14px;line-height:1.55;color:var(--pale);margin-top:4px}.it h3{font-size:20px;padding-bottom:4px}
 /* 올리면 선이 왼쪽에서 오른쪽으로 그려지고, 떼면 오른쪽으로 빠짐. 두 줄 제목은 첫 줄부터 이어서 그려짐 */
@@ -69,6 +69,13 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .it:hover h3,.it:focus-visible h3{background-position:0 100%;background-size:100% 1.5px}
 .it .by{margin-top:6px;font-size:16px;color:var(--soft)}
 .add{border:2px dashed var(--ink);border-radius:24px;display:grid;place-items:center;aspect-ratio:9/19.3;background:none;font-weight:650;text-decoration:none}
+/* 왼쪽 목차: 전체 작품을 나열. 너비 1100 이하에서는 숨김 */
+.side{display:none}
+@media(min-width:1101px){header.g{padding-inline:max(20px,1.6vw)}.hm{display:grid;grid-template-columns:272px minmax(0,1fr)}.main{--pad:max(32px,calc((100vw - 272px - 1320px)/2));--in:calc(min(100vw - 272px - 64px,1320px))}.main .rail{--n:5.2;--gap:clamp(14px,1.6vw,28px)}
+.side{display:block;position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:28px 20px 40px max(20px,1.6vw)}.side a{text-decoration:none}
+.side section+section{margin-top:18px}.side .h{display:block;font-size:15px;font-weight:650;letter-spacing:-.02em;line-height:1.4;padding:4px 0}.side ul{list-style:none;margin:2px 0 0;padding:0}
+.side li a{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:13.5px;line-height:1.45;color:#5b5e5f}.side li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.side li i{flex:none;font-style:normal;color:#666a6b}
+.side .h,.side li a{transition:color .2s}.side section:not(.on) .h{color:#5b5e5f}.side .on li a{color:#111}.side a:hover,.side a:focus-visible{color:#111}.side li a:hover span{text-decoration:underline;text-underline-offset:4px}}
 @media(max-width:900px){.rail{--n:3.2}.it{flex-basis:calc((90vw - 3*var(--gap))/var(--n))}}
 @media(max-width:560px){.it{flex-basis:46vw}}
 /* work */
@@ -131,14 +138,22 @@ const phone=(w,img,x='')=>`<div class="ph"><div class="fr"><div class="sc"${!img
 const card=w=>small(w)?`<div class="ph"><div class="fr"><div class="sc"><img src="${small(w)}" alt="${h(w.title)} 앱 화면" decoding="sync"></div></div></div>`:phone(w);
 /* 작은 썸네일은 처음에 모두 받아 두고, 큰 그림은 마우스를 올릴 때 미리 받음 */
 const kept=new Map(),keep=u=>{if(!u)return Promise.resolve();let i=kept.get(u);if(!i){i=new Image();i.src=u;kept.set(u,i)}return i.decode().catch(()=>{})};
-for(const e of['pointerover','focusin'])document.addEventListener(e,x=>{const a=x.target.closest?.('a.it'),w=a&&W((a.getAttribute('href')||'').slice(3));if(w)keep(src(w))});
+for(const e of['pointerover','focusin'])document.addEventListener(e,x=>{const a=x.target.closest?.('a.it,.side li a'),w=a&&W((a.getAttribute('href')||'').slice(3));if(w)keep(src(w))});
 const say=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>e.hidden=true,3500)};
 const sec=n=>n<10?n.toFixed(1)+'초':n<60?Math.round(n)+'초':Math.floor(n/60)+'분 '+Math.round(n%60)+'초';
 /* ---------- 화면 ---------- */
+/* 목차: 지금 보고 있는 분류를 진하게 하고, 분류 이름을 누르면 그 자리로 부드럽게 이동 */
+const spy=now=>{const sd=$('.side');if(!sd)return;let id='';for(const s of $$('.cat'))if(!id||s.getBoundingClientRect().top<innerHeight*.35)id=s.id.slice(2);
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)id=$$('.cat').at(-1).id.slice(2);if(sd.dataset.now===id)return;sd.dataset.now=id;
+ $$('section',sd).forEach(s=>{const on=s.dataset.s===id;s.classList.toggle('on',on);$('.h',s).toggleAttribute('aria-current',on);if(on&&!sd.matches(':hover')){const t=s.offsetTop,b=t+s.offsetHeight;if(t<sd.scrollTop+20||b>sd.scrollTop+sd.clientHeight-20)sd.scrollTo({top:Math.max(0,t-sd.clientHeight*.3),behavior:now===true?'auto':'smooth'})}})};
+addEventListener('scroll',spy,{passive:true});
+document.addEventListener('click',e=>{const a=e.target.closest('.side .h');if(!a)return;e.preventDefault();document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 const home=()=>{const ws=works();
  app.innerHTML=(editing?`<div class="g" style="padding-bottom:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" data-act="cat">카테고리 추가</button><button class="btn s o" data-act="site">전시 이름 바꾸기</button></div>`:'')+
+`<div class="hm"><nav class="side" aria-label="전체 작품">${cats().map(c=>{const l=ws.filter(w=>w.cat===c.id);return l.length?`<section data-s="${h(c.id)}"><a class="h" href="#c-${h(c.id)}">${h(c.name)}</a><ul>${l.map(w=>`<li><a href="#w-${h(w.id)}" title="${h(w.title)}"><span>${h(w.title)}</span><i>${h(w.author)}</i></a></li>`).join('')}</ul></section>`:''}).join('')}</nav><div class="main">`+
  cats().map(c=>{const l=ws.filter(w=>w.cat===c.id);return `<section class="cat g" id="c-${h(c.id)}" data-tone="${(c.tone|0)%9}"><div class="top"><div><h2>${h(c.name)}</h2>${c.desc?`<p>${h(c.desc)}</p>`:''}</div>${editing?`<button class="btn s o" data-act="cat" data-id="${h(c.id)}">카테고리 수정</button>`:''}</div>
- <div class="rail" data-c="${h(c.id)}" tabindex="0" role="region" aria-label="${h(c.name)} 작품">${l.map(w=>`<a class="it" href="#${editing?'e':'w'}-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}${editing?`<a class="it add" href="#new-${h(c.id)}">작품 추가</a>`:l.length?'':'<p>아직 걸린 작품이 없어요.</p>'}</div></section>`}).join('');
+ <div class="rail" data-c="${h(c.id)}" tabindex="0" role="region" aria-label="${h(c.name)} 작품">${l.map(w=>`<a class="it" href="#${editing?'e':'w'}-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}${editing?`<a class="it add" href="#new-${h(c.id)}">작품 추가</a>`:l.length?'':'<p>아직 걸린 작품이 없어요.</p>'}</div></section>`}).join('')+'</div></div>';
+ spy(true);
  $$('.rail').forEach(r=>{r.style.scrollBehavior='auto';r.scrollLeft=left[r.dataset.c]||0;r.style.scrollBehavior='';const f=()=>{left[r.dataset.c]=r.scrollLeft};r.onscroll=f;const go=d=>r.scrollBy({left:d*r.clientWidth*.75});
   /* 넘치는 줄은 마우스로 잡아서 밂. 터치와 트랙패드는 원래대로 */
   const fits=()=>r.scrollWidth<=r.clientWidth+4;r.onpointerenter=()=>r.classList.toggle('pan',!fits());r.ondragstart=e=>e.preventDefault();
