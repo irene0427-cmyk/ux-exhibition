@@ -38,7 +38,7 @@ header nav{display:flex;gap:20px;align-items:center}
 .dot{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#e0218acc;border:2px solid #fff;pointer-events:none}.dot.d{width:14px;height:14px;margin:-7px;background:#e0218a99;border-width:1px}
 </style>
 
-<header class="g"><a href="#" id="brand">UX Design 최종 전시</a><nav><span id="shm" class="hint" hidden></span><button class="txt" id="xl" hidden>엑셀로 받기</button><button class="txt" id="shc" hidden>시트에 자동 저장 켜기</button><a class="txt" id="shl" hidden target="_blank" rel="noopener">기록 시트 열기</a><button class="txt" id="edit" hidden aria-pressed="false">편집하기</button></nav></header>
+<header class="g"><a href="#" id="brand">UX Design 최종 전시</a></header>
 
 <style>
 .cat{padding-block:clamp(32px,4.2vw,60px) clamp(36px,4.5vw,64px);overflow:hidden}
@@ -98,7 +98,7 @@ dialog{border:0;border-radius:20px;padding:28px;width:min(460px,92vw);background
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],app=$('#app'),dlg=$('#dlg');
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ---------- 상태 ---------- */
-let db,assets,downloads,canEdit=false,canWrite=null,editing=false,results=[],run=null,draft=null,tick,left={};
+let db,assets,canEdit=false,canWrite=null,editing=false,results=[],run=null,draft=null,tick,left={};
 let D={works:{},cats:{},site:{}};try{D=JSON.parse(localStorage.getItem('uxshow'))||D}catch{}
 const cats=()=>{const m={};CATS.forEach((c,i)=>m[c.id]={order:i,...c});Object.assign(m,D.cats);return Object.values(m).filter(c=>!c.gone).sort((a,b)=>(a.order??99)-(b.order??99))};
 const works=()=>{const m={};BASE.forEach(w=>m[w.id]=w);Object.assign(m,D.works);return Object.values(m).filter(w=>!w.gone).sort((a,b)=>(a.author||'').localeCompare(b.author||'','ko')||(a.id<b.id?-1:1))};
@@ -172,30 +172,10 @@ const toGate=async()=>{if(!GATE||gBusy)return;const q=Q();sent=gs();const l=Obje
  if(!l.length){tidy();return}gBusy=true;const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),25000);
  try{const x=await fetch(GATE,{method:'POST',body:JSON.stringify({rows:l.map(x=>x.v)}),signal:ab.signal,keepalive:true}),j=await x.json();if(j?.ok){for(const x of l)(sent[x.id]??=[]).push(x.k);tidy()}}catch{}finally{clearTimeout(tm);gBusy=false}};
 if(GATE){setInterval(toGate,4000);addEventListener('online',toGate)}
-const shShow=()=>{$('#shm').hidden=!(canEdit&&shOn&&shErr);$('#shm').textContent=shErr?'시트에 저장하지 못하고 있어요. 기록은 남아 있고, 연결되면 옮겨져요.':'';$('#shc').hidden=!(canEdit&&mcp&&!shOn);$('#shl').hidden=!(canEdit&&shOn);$('#shl').href='https://docs.google.com/spreadsheets/d/'+SHEET+'/edit'};
-$('#shc').onclick=()=>{shOn=true;try{localStorage.setItem('uxshow-sheet','1')}catch{}shShow();toSheet()};
 const toSheet=async()=>{if(!shOn||shBusy||!mcp||!db||!canEdit||!logOk)return;const l=[...results].sort((a,b)=>a.at<b.at?-1:1).flatMap(x=>rowsOf(x)).slice(0,200);if(!l.length)return;shBusy=true;
  const go=async()=>{for(const[t,xs]of split(l)){await mcp.callTool('Google Sheets','append_values',{spreadsheetId:SHEET,range:`'${t}'!A1:N1`,values:xs.map(x=>x.v.map(v=>typeof v==='string'&&/^[=+@]/.test(v)?"'"+v:v))});shErr='';
   for(const x of xs)(sent[x.id]??=[]).push(x.k);for(const id of new Set(xs.map(x=>x.id)))await db.doc('sheetlog/'+id).set({sent:sent[id]})}};
- try{await(navigator.locks?navigator.locks.request('uxshow-sheet',{ifAvailable:true},k=>k?go():null):go())}catch(e){shErr=String(e?.code||e?.message||e).slice(0,80)}finally{shBusy=false;shShow()}};
-/* 엑셀 파일(.xlsx) 만들기: 압축 없는 zip + 사람마다 시트 한 장 */
-const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
-const zip=fs=>{const te=new TextEncoder(),out=[],cd=[];let off=0,cl=0;const hd=(sig,a)=>{const b=new Uint8Array(4+a.reduce((n,[z])=>n+z,0)),d=new DataView(b.buffer);d.setUint32(0,sig,true);let p=4;for(const[z,v]of a){z===2?d.setUint16(p,v,true):d.setUint32(p,v,true);p+=z}return b};
- for(const[n,t]of fs){const nm=te.encode(n),x=te.encode(t);let c=~0;for(const y of x)c=crcT[(c^y)&255]^c>>>8;c=~c>>>0;const m=[[2,20],[2,2048],[2,0],[2,0],[2,33],[4,c],[4,x.length],[4,x.length],[2,nm.length],[2,0]];
-  out.push(hd(0x04034b50,m),nm,x);const e=hd(0x02014b50,[[2,20],...m,[2,0],[2,0],[2,0],[4,0],[4,off]]);cd.push(e,nm);off+=30+nm.length+x.length;cl+=e.length+nm.length}
- return new Blob([...out,...cd,hd(0x06054b50,[[2,0],[2,0],[2,fs.length],[2,fs.length],[4,cl],[4,off],[2,0]])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
-const xlsx=tabs=>{const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M='http://schemas.openxmlformats.org/',S=M+'spreadsheetml/2006/main',R=M+'officeDocument/2006/relationships',P=M+'package/2006/',A='application/vnd.openxmlformats-officedocument.spreadsheetml.',x=v=>String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const col=i=>String.fromCharCode(65+i),W=[36,20,20,12,9,7,60,14,14,12,15,11,8,8];
- return zip([['[Content_Types].xml',`${H}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${A}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${A}styles+xml"/>${tabs.map((_,n)=>`<Override PartName="/xl/worksheets/sheet${n+1}.xml" ContentType="${A}worksheet+xml"/>`).join('')}</Types>`],
- ['_rels/.rels',`${H}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
- ['xl/workbook.xml',`${H}<workbook xmlns="${S}" xmlns:r="${R}"><sheets>${tabs.map(([t],n)=>`<sheet name="${x(t)}" sheetId="${n+1}" r:id="rId${n+1}"/>`).join('')}</sheets></workbook>`],
- ['xl/_rels/workbook.xml.rels',`${H}<Relationships xmlns="${P}relationships">${tabs.map((_,n)=>`<Relationship Id="rId${n+1}" Type="${R}/worksheet" Target="worksheets/sheet${n+1}.xml"/>`).join('')}<Relationship Id="rId${tabs.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
- ['xl/styles.xml',`${H}<styleSheet xmlns="${S}"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
- ...tabs.map(([,rows],n)=>[`xl/worksheets/sheet${n+1}.xml`,`${H}<worksheet xmlns="${S}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,j)=>`<row r="${j+1}">${r.map((v,i)=>v===''||v==null?'':typeof v==='number'?`<c r="${col(i)}${j+1}"><v>${v}</v></c>`:`<c r="${col(i)}${j+1}" t="inlineStr"${j?'':' s="1"'}><is><t xml:space="preserve">${x(v)}</t></is></c>`).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:N${rows.length}"/></worksheet>`])])};
-const book=l=>{const m=split(l);return[...TABS,...(m.has(ETC)?[ETC]:[])].map(t=>[t,[HEAD,...(m.get(t)||[]).map(x=>x.v)]])};
-const xlShow=()=>{$('#xl').hidden=!(canEdit&&downloads&&seeing)};
-$('#xl').onclick=async()=>{if(!resOk)return say('기록을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요');const l=[...results].sort((a,b)=>a.at<b.at?-1:1).flatMap(r=>rowsOf(r,true));if(!l.length)return say('아직 쌓인 기록이 없어요');
- try{await downloads.save({filename:'UX Design 최종 전시 테스트 기록.xlsx',data:xlsx(book(l))})}catch(e){if(!/declin|cancel|denied/i.test(e?.code||''))say('엑셀로 받지 못했어요. 다시 눌러 주세요')}};
+ try{await(navigator.locks?navigator.locks.request('uxshow-sheet',{ifAvailable:true},k=>k?go():null):go())}catch(e){shErr=String(e?.code||e?.message||e).slice(0,80)}finally{shBusy=false}};
 let resOk=false,logOk=false;setInterval(toSheet,5000);
 const form=(w,isNew)=>{if(draft?.id!==w.id)draft=JSON.parse(JSON.stringify({author:'',proto:'',improve:'',sit:'',...w,tasks:[0,1,2,3].map(i=>({text:'',desc:'',...w.tasks?.[i]})),metrics:[0,1,2,3].map(i=>w.metrics?.[i]||{label:'',before:'',after:'',note:''})}));const d=draft,fi=(k,l,v,x='')=>`<label for="f-${k}">${l}<input id="f-${k}" value="${h(v)}" ${x}></label>`;
  app.innerHTML=`<section class="pg g"><form class="fm" id="ef"><h1>${isNew?'작품 추가':'작품 수정'}</h1>
@@ -229,20 +209,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   try{const c=draft.cat,i=draft.id;await db.doc('works/'+i).set({id:i,gone:true});D.works[i]={id:i,gone:true};draft=null;location.hash='c-'+c;say('삭제했어요')}catch{say('삭제하지 못했어요. 다시 눌러 주세요')}}
  if(a==='cat'){const c=cats().find(x=>x.id===id)||{name:'',desc:''},used=works().some(x=>x.cat===id);ask(`<h2>${id?'카테고리 수정':'카테고리 추가'}</h2><label for="dn">이름<input id="dn" required maxlength="30" value="${h(c.name)}"></label><label for="dd">한 줄 설명<input id="dd" maxlength="100" value="${h(c.desc)}"></label><div class="c"><button class="btn s" value="s">저장하기</button>${X}${id&&!used?'<button class="btn s o" value="d" formnovalidate>삭제</button>':''}</div>${id&&used?'<p class="hint" style="margin-top:14px">안에 작품이 없어야 삭제할 수 있어요.</p>':''}`,async v=>{const n=cats(),i=id||'k'+Date.now().toString(36),o=v==='d'?{id:i,gone:true}:{order:n.length,tone:n.length%6,...c,id:i,name:$('#dn').value.trim(),desc:$('#dd').value.trim()};await db.doc('cats/'+i).set(o);D.cats[i]=o;home();if(!id)document.getElementById('c-'+i)?.scrollIntoView()})}
  if(a==='site')ask(`<h2>전시 설정</h2><label for="sn">전시 이름<input id="sn" required maxlength="50" value="${h(D.site.name||'UX Design 최종 전시')}"></label><div class="c"><button class="btn s" value="s">저장하기</button>${X}</div>`,async()=>{const o={name:$('#sn').value.trim()};await db.doc('config/site').set(o);D.site=o;brand();home()})});
-$('#edit').onclick=()=>{editing=!editing;$('#edit').setAttribute('aria-pressed',editing);$('#edit').textContent=editing?'편집 마치기':'편집하기';shShow();location.hash.length>1?location.hash='':home();scrollTo(0,0)};
 const brand=()=>{$('#brand').textContent=D.site.name||'UX Design 최종 전시'};
 /* ---------- 저장소 ---------- */
 const boot=async()=>{const use=n=>window.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null);
- use('user').then(async u=>{if(!u)return;canEdit=!!await u.canEdit();canWrite=await u.can('data.write');flush();$('#edit').hidden=!canEdit;again();watch()});
- use('assets').then(a=>assets=a);use('downloads').then(d=>{downloads=d;xlShow()});
- use('mcp').then(m=>{mcp=m;shShow();toSheet()});db=await use('db');if(!db){again();return}flush();
+ use('user').then(async u=>{if(!u)return;canEdit=!!await u.canEdit();canWrite=await u.can('data.write');flush();again();watch()});
+ use('assets').then(a=>assets=a);
+ use('mcp').then(m=>{mcp=m;toSheet()});db=await use('db');if(!db){again();return}flush();
  const keep=()=>{try{localStorage.setItem('uxshow',JSON.stringify(D))}catch{}again()},err=()=>{};
  const sub=n=>db.collection(n).limit(1000).onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;D[n]=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));keep()},err);sub('works');sub('cats');
  db.doc('config/site').onSnapshot(s=>{if(s.exists){D.site=s.data();brand();keep()}},err);
  watch()};
 /* 기록은 전시를 만든 사람만 읽고, 시트로만 보냄 */
 let seeing=false;
-const watch=()=>{if(seeing||!db||!canEdit)return;seeing=true;xlShow();shShow();db.collection('sheetlog').limit(1000).onSnapshot(s=>{s.docs.forEach(x=>{const o=x.data().sent||[],c=sent[x.id]||[];sent[x.id]=[...new Set([...o,...c])]});if(!s.metadata.fromCache){logOk=true;toSheet()}},()=>{});
+const watch=()=>{if(seeing||!db||!canEdit)return;seeing=true;db.collection('sheetlog').limit(1000).onSnapshot(s=>{s.docs.forEach(x=>{const o=x.data().sent||[],c=sent[x.id]||[];sent[x.id]=[...new Set([...o,...c])]});if(!s.metadata.fromCache){logOk=true;toSheet()}},()=>{});
  db.collection('results').orderBy('at','desc').limit(1000).onSnapshot(s=>{results=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)resOk=true;toSheet()},()=>{})};
 const start=d=>{if(d?.run)run=d.run;if(d?.draft)draft=d.draft;brand();route(true);boot()};
 window.claude?.hot?.snapshot?.(()=>({run,draft}));
