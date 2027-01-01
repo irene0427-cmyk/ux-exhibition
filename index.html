@@ -73,9 +73,9 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 @media(max-width:560px){.it{flex-basis:46vw}}
 /* work */
 .work{min-height:calc(100vh - 150px);display:grid;align-content:center;padding-block:48px}
-/* 뒤로 가기는 휴대폰 위쪽 끝에, 글은 아래쪽 끝에 맞추고, 휴대폰 왼쪽은 아래 미션 열과 맞춤 */
-.work .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px clamp(32px,7vw,110px);align-items:stretch}.lf{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:32px}
-.back{width:52px;height:52px;flex:none;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;transition:background .2s,color .2s}.back svg{width:24px}.back:hover{background:var(--ink);color:var(--bg)}
+/* 화살표는 휴대폰 위쪽 끝과 글 왼쪽 끝에 맞추고, 글은 그 아래에. 휴대폰 왼쪽은 아래 미션 열과 맞춤 */
+.work .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px clamp(32px,7vw,110px);align-items:start}.lf{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(18px,2.2vw,32px)}
+.back{width:52px;height:52px;flex:none;margin:-17px 0 0 -15px;display:grid;place-items:center}.back svg{width:32px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.back:hover svg,.back:focus-visible svg{transform:translateX(-8px)}
 .work h1{font-size:clamp(36px,4.8vw,64px)}.work .d{font-size:20px;margin:22px 0 32px;max-width:28em}.work .by{margin-top:12px;color:var(--soft)}
 .work .ph{width:min(38vw,390px,calc((100vh - 290px)*.466));min-width:230px}
 /* 목록과 상세 사이 전환: 누른 휴대폰이 커지며 자리로 가고, 글이 차례로 올라옴 */
