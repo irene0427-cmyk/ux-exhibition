@@ -30,13 +30,13 @@ header nav{display:flex;gap:20px;align-items:center}
 .note{padding-block:10px;font-size:14px;color:var(--soft)}
 /* phone */
 .ph{container-type:inline-size;position:relative;isolation:isolate;width:100%;aspect-ratio:9/19.3;flex:none}
-/* 금속 테두리 + 검은 베젤 + 옆면 버튼 + 유리 반사 */
-.fr{position:absolute;inset:0;border:1.5cqw solid transparent;border-radius:16cqw;padding:2.3cqw;background:linear-gradient(#050507,#050507) padding-box,linear-gradient(97deg,#6f7279,#eceded 3%,#9a9da3 7%,#55585f 16%,#83868c 50%,#55585f 84%,#9a9da3 93%,#f4f4f4 97%,#6f7279) border-box;box-shadow:0 0 0 .25cqw #2b2d33,inset 0 0 .8cqw .25cqw #3b3d44,0 2cqw 4cqw -1cqw #0005,0 9cqw 14cqw -5cqw #0007}
+/* 한 겹 테두리: 바깥 모서리의 빛이 안쪽으로 부드럽게 어두워짐 */
+.fr{position:absolute;inset:0;border-radius:15cqw;padding:3cqw;background:#131418;box-shadow:inset 0 0 1.7cqw .35cqw #85888f,inset .5cqw .5cqw 1.3cqw #c9cbd0aa,0 2cqw 4cqw -1cqw #0005,0 9cqw 14cqw -5cqw #0007}
 .fr::before,.fr::after{content:"";position:absolute;z-index:-1;width:2cqw;border-radius:.7cqw}
-.fr::before{left:-2.6cqw;top:30cqw;height:57cqw;background:linear-gradient(#0000 0 0),linear-gradient(90deg,#3f4147,#b9bbc0 45%,#6c6f76);-webkit-mask:linear-gradient(#000 0 13%,#0000 13% 26%,#000 26% 59%,#0000 59% 66%,#000 66%);mask:linear-gradient(#000 0 13%,#0000 13% 26%,#000 26% 59%,#0000 59% 66%,#000 66%)}
-.fr::after{right:-2.6cqw;top:50cqw;height:31cqw;background:linear-gradient(270deg,#3f4147,#b9bbc0 45%,#6c6f76)}
-.sc{position:relative;height:100%;border-radius:12.4cqw;overflow:hidden;background:#fff;color:#16181d}
-.fr .sc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,#ffffff24,#ffffff0d 24%,#fff0 24.4%);box-shadow:inset 0 0 0 .3cqw #0006}
+.fr::before{left:-.9cqw;top:30cqw;height:57cqw;background:linear-gradient(90deg,#4a4c53,#85888f);-webkit-mask:linear-gradient(#000 0 13%,#0000 13% 26%,#000 26% 59%,#0000 59% 66%,#000 66%);mask:linear-gradient(#000 0 13%,#0000 13% 26%,#000 26% 59%,#0000 59% 66%,#000 66%)}
+.fr::after{right:-.9cqw;top:50cqw;height:31cqw;background:linear-gradient(270deg,#4a4c53,#85888f)}
+.sc{position:relative;height:100%;border-radius:12cqw;overflow:hidden;background:#fff;color:#16181d}
+.fr .sc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,#ffffff24,#ffffff0d 24%,#fff0 24.4%)}
 .sc>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .ui{height:100%;display:grid;place-content:center;text-align:center;background:#e0dfd2;font-size:7cqw;font-weight:700;line-height:1.4}
 .dot{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#e0218acc;border:2px solid #fff;pointer-events:none}.dot.d{width:14px;height:14px;margin:-7px;background:#e0218a99;border-width:1px}
