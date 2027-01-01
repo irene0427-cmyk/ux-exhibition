@@ -2065,6 +2065,7 @@ S=fresh();
 ensure([item('seed1').scene]).then(()=>render());
 </script>
 
+<script>/* 전시용: 1번 미션 판정 */document.addEventListener('click',()=>setTimeout(()=>{try{const j=k=>/^jump/.test(k);const J=S.lib.filter(i=>j(i.key)&&!i.copy);if(J.length===1||S.lib.some(i=>j(i.key)&&i.fav)||(S.view==='compare'&&(S.cmp.pick||[]).filter(j).length===1))__sig(1)}catch{}},0));</script>
 <script>
 (()=>{/* ===== 사용성 테스트 모드 ===== */
 /* 결과 보내기: 구글 폼 '응답 미리 채우기' 링크에서 view(…/viewform 주소)와 entry(entry.숫자)를 넣으면 버튼이 생김 */

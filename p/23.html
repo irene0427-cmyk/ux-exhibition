@@ -567,7 +567,7 @@ function openN(st){
   viewer.classList.add("open");phone.classList.add("vw");track.scrollLeft=0;
 }
 function openV(it){
-  if(it.cam)F.view=true;__sig(2);viewer.classList.remove("plain");vlist=live();vcur=it;
+  if(it.cam){F.view=true;__sig(2)}viewer.classList.remove("plain");vlist=live();vcur=it;
   track.innerHTML=vlist.map(o=>'<div class="slide">'+o.html+'</div>').join("");
   $("#vdots").innerHTML=vlist.map(()=>"<i></i>").join("");
   viewer.classList.add("open");phone.classList.add("vw");

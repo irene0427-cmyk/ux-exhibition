@@ -482,7 +482,7 @@ new MutationObserver(reset).observe(im,{attributes:true,attributeFilter:['src']}
 function vbase(){return filtered().filter(p=>!vT||p.types.includes(vT))}
 function repOf(k){const b=vbase(),c=covers[k];return b.find(q=>q.id===c&&gk(q)===k)||b.find(q=>gk(q)===k)}
 function flat(){const b=vbase();return b.filter(p=>{const k=gk(p);if(!k||vx.has(k))return true;return repOf(k)===p})}
-function openV(id){$('viewer').classList.remove('imm');vx=new Set();{const k0=gk(photos[id]);if(k0&&[...open].some(o=>o.endsWith(k0)))vx.add(k0)}{const k=gk(photos[id]);if(k&&vbase().find(q=>gk(q)===k)!==photos[id])vx.add(k)}
+function openV(id){__ev('사진 열기 '+(mode==='type'?'종류별':'날짜별'));$('viewer').classList.remove('imm');vx=new Set();{const k0=gk(photos[id]);if(k0&&[...open].some(o=>o.endsWith(k0)))vx.add(k0)}{const k=gk(photos[id]);if(k&&vbase().find(q=>gk(q)===k)!==photos[id])vx.add(k)}
   const was=!seen.has(id);vi=id;seen.add(id);touch(id);drawV();$('viewer').classList.add('on');{const vs=$('vStrip'),cb=vs.querySelector('.on');if(cb)vs.scrollLeft=cb.offsetLeft-(vs.clientWidth-60)/2}
   if(cur&&cur.m.kind==='unseen'&&was&&cur.m.ok(photos[id]))done('성공');
 }

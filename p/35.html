@@ -2625,12 +2625,12 @@ let S=fresh();
 const A=()=>S.albums[S.cur];
 const LOG=[];const T0=Date.now();
 function _log(m){const s=((Date.now()-T0)/1000).toFixed(1).padStart(6,' ');LOG.push(`${s}s  ${m}`);$('#log').textContent=LOG.join('\n');$('#log').scrollTop=1e9}
-function log(m){_log(m);if(/^(다시 )?저장\(|^(비교 후 저장|묶음 사진 저장|묶음사진 전체|여러 장 저장)/.test(m))__sig(3);
+function log(m){_log(m);if(/^(다시 )?저장\(|^(비교 후 저장|묶음 사진 저장|묶음사진 전체|여러 장 저장)/.test(m)&&S.cur==='jeju'&&A().friends)__sig(2);
  if(/^저장\(/.test(m)&&S.cur==='jeju'&&A().friends)S.done.add('t3');
- if(/^(비교 후 저장|묶음 사진 저장)/.test(m))S.done.add('t4');
+ if(/^(비교 후 저장|묶음 사진 저장)/.test(m)){S.done.add('t4');__sig(3)}
  if(/^여러 장 저장/.test(m)&&+m.match(/(\d+)장/)[1]>=2)S.done.add('t5');
  if(/^실수 사진 (모두에게서|나에게서만) 삭제/.test(m))S.done.add('t6');
- if(m==='서랍: 모임앨범')S.done.add('t7');
+ if(m==='서랍: 모임앨범'){S.done.add('t7');if(S.albums.nepal.made)__sig(4)}
  checkTasks();obsCheck(m)}
 let toastT;function toast(m,icon=true,act=null){const t=$('#toast');t.querySelector('span').textContent=m;t.querySelector('img').style.display=icon?'block':'none';const a=$('#toastAct');if(act){a.textContent=act[0];a.style.display='block';a.onclick=e=>{e.stopPropagation();t.style.display='none';act[1]()}}else a.style.display='none';t.style.display='none';void t.offsetWidth;t.style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',act?3500:2000)}
 const NA=()=>{toast('프로토타입에서 제공하지 않는 기능이에요',false);log('미지원 기능 탭')};
@@ -2738,7 +2738,7 @@ function openAlbSheet(){S.sheet='albums';const rows=$('#albRows');rows.innerHTML
  $('#albSheetDim').style.display='block';const sh=$('#albSheet');sh.style.display='block';sh.style.animation='none';void sh.offsetWidth;sh.style.animation='';}
 function closeAlbSheet(instant){const sh=$('#albSheet');$('#albSheetDim').style.display='none';if(S.sheet==='albums')S.sheet=null;if(instant){sh.style.display='none';return}sh.style.animation='sheetDown .24s ease-in forwards';setTimeout(()=>{sh.style.display='none';sh.style.animation=''},240)}
 function closeSheet(instant){if(S.sheet==='albums'){closeAlbSheet(instant);return}const sh=$('#chatSheet');S.sheet=null;if(instant){sh.style.display='none';return}sh.style.animation='sheetDown .24s ease-in forwards';setTimeout(()=>{if(!S.sheet)sh.style.display='none'},240)}
-function createAlbum(){const J=S.albums.jeju,N=S.albums.nepal;__sig(1);
+function createAlbum(){const J=S.albums.jeju,N=S.albums.nepal;
  if(!J.made){J.made=true;J.order=++S.seq;log('앨범 만들기 완료: 제주 여행')}
  else if(!N.made){N.made=true;N.order=++S.seq;log('앨범 만들기 완료: 네팔 선교')}
  else{closeSheet();toast('프로토타입에서는 앨범을 두 개까지 만들 수 있어요',false);return}
@@ -2804,7 +2804,7 @@ function rPicker(){const sc=$('#pickScroll');const top=sc.scrollTop;sc.innerHTML
  sc.scrollTop=top;
  const n=S.pickSel.length,u=$('#upBtn');u.className='up'+(n?' on':'');u.innerHTML=n?`<b>${n}</b>올리기`:'올리기';
 }
-$('#upBtn').onclick=()=>{const n=S.pickSel.length;if(!n)return;__sig(2);const al=S.albums[S.pickAlbum];for(const i of S.pickSel)if(!al.mine.includes(i))al.mine.push(i);
+$('#upBtn').onclick=()=>{const n=S.pickSel.length;if(!n)return;if(S.pickAlbum==='jeju')__sig(1);const al=S.albums[S.pickAlbum];for(const i of S.pickSel)if(!al.mine.includes(i))al.mine.push(i);
  if(S.pickAlbum==='jeju'&&!al.mine.includes('oops0001')){al.mine.push('oops0001');_log('(설정) 잘못 올린 사진도 같이 올라감')}log(`사진 ${n}장 올리기(${al.title})`);
  closePicker(true);
  // friends upload to 제주 여행 too (so the album shows others' photos)

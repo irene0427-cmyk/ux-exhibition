@@ -1153,7 +1153,7 @@ function filterSheet(){hideToast();const f={sort:S.gf.sort,apps:[...S.gf.apps],p
     if(k==='apps'){if(v==='all')f.apps=[];else{const i=f.apps.indexOf(v);i>=0?f.apps.splice(i,1):f.apps.push(v);if(f.apps.length===APPS.length)f.apps=[]}}else f[k]=v;
     sync();const nn=$('#fok .fnum');if(nn){nn.classList.remove('tick');nn.offsetWidth;nn.classList.add('tick')}});
   $('#frs').onclick=()=>{f.sort='new';f.apps=[];f.period='all';f.from=ago(30);f.to=ago(0);r0.value=f.from;r1.value=f.to;sync()};
-  $('#fok').onclick=()=>closeSheet(()=>{S.gf={...S.gf,sort:f.sort,apps:[...f.apps],period:f.period,from:f.from,to:f.to};render()});
+  $('#fok').onclick=()=>closeSheet(()=>{if(f.apps.length===1&&f.apps[0]==='인스타그램')__sig(3);S.gf={...S.gf,sort:f.sort,apps:[...f.apps],period:f.period,from:f.from,to:f.to};render()});
   sync()}
 function pickSheet(aid){const chosen=new Set();const list=sorted(grpPhotos());
   sheet(`<h2>'${esc(albName(aid))}'에 넣을 스크린샷</h2><div class="pkg">${list.map(p=>`<button type="button" class="pk" data-p="${p.id}"><img src="${p.src}" alt=""><span class="ck"></span></button>`).join('')}</div>
