@@ -543,7 +543,7 @@ function stage(){const el=document.getElementById('stage');let h='';
 function goScene(id){const s=SC[id];M.locked=false;S.dismiss=null;S.blur=s.kind==='plate';
  if(S.house!==null&&s.house!==S.house){S.moveAt=S.photos.length;S.clock+=12;if(S.active!=null){log(`앨범 자동 닫힘: ${bn(S.active)}`);S.active=null}S.screen='cam';S.sheet=null;S.toast=null;S.open=null;S.sel=false;S.picked.clear();M.locked=true;S.lockfx=s.house;log(`이동: ${s.house}`)}
  if(M.arrive&&!(s.house in M.arrive))M.arrive[s.house]=uid;S.house=s.house;S.scene=id;armFocus()}
-function startStep(){M.acc=0;const T=cur();clearTimeout(M.walk);M.walk=null;M.due=0;clearTimeout(M.doneT);M.seen=null;M.step=0;M.trace=[];M.arrive={};M.taps=0;M.locked=false;M.t0=Date.now();
+function startStep(){const T=cur();clearTimeout(M.walk);M.walk=null;M.due=0;clearTimeout(M.doneT);M.seen=null;M.step=0;M.trace=[];M.arrive={};M.taps=0;M.locked=false;M.t0=Date.now();
  if(T.part==='비교'||T.key==='m')fresh(T.mode);
  S.screen='cam';S.sheet=null;S.toast=null;S.open=null;S.sel=false;S.picked.clear();
  if(T.path.length)goScene(T.path[0]);M.locked=false;if(M.si===0){S.screen='home';clearTimeout(S.ft)}}
@@ -560,7 +560,7 @@ function doneNow(T){if(S.sheet)return false;
  if(S.screen!=='cam')return false;
  const last=T.path[T.path.length-1];return M.step===T.path.length-1&&S.photos.some(p=>p.scene===last)}
 function armDone(){clearTimeout(M.doneT);if(M.phase==='doing'&&doneNow(cur()))M.doneT=setTimeout(()=>{if(M.phase==='doing'&&doneNow(cur()))endTask('auto')},2000)}
-function accOut(T){if(M.acc)return;M.acc=1;try{const q=check(T);__ev('정확 '+q.filter(c=>c.ok).length+'/'+q.length)}catch{}}
+function accOut(T){try{const q=check(T);__ev('정확='+q.filter(c=>c.ok).length+'/'+q.length)}catch{}}
 function endTask(by){const T=cur();accOut(T);clearTimeout(M.doneT);clearTimeout(M.walk);M.walk=null;
  const rec={p:M.pid||'-',order:M.order,part:T.part,task:T.task,mode:T.mode,check:check(T).map(c=>(c.ok?'맞음 ':'다름 ')+c.t).join(' / ')+' / '+moveText()+' / '+endText(),feat:feats(),taps:M.taps,sec:Math.round((Date.now()-M.t0)/1000),ans:'',memo:by==='skip'?'진행자가 넘김':'',trace:traceText()};
  addRec(rec);sendSheet(rec);M.last={id:rec.id,task:T.task,q:T.q,check:rec.check};M.phase='pass';render();
@@ -735,7 +735,7 @@ const H={
  end(){const b=bundle(S.active);const n=inB(b.id).length;S.active=null;S.resume=null;S.sheet=null;log('앨범 저장 끄기');toast('일반 사진으로 돌아왔어요',b.id)},
  undo(){if(S.toast&&S.toast.prev!=null){S.active=S.toast.prev;log('되돌리기')}clearTimeout(S.tt);S.toast=null},
  resume(){S.active=S.resume;S.resume=null;log(`이어서 저장: ${bn(S.active)}`)},
- gallery(){S.viewing=null;S.screen='gal';S.open=null;S.sel=false;S.picked.clear();S.tab='all';if(M.phase==='doing'&&S.photos.some(p=>p.scene===32))accOut(cur());log('갤러리 열기')},
+ gallery(){S.viewing=null;S.screen='gal';S.open=null;S.sel=false;S.picked.clear();S.tab='all';if(M.phase==='doing')accOut(cur());log('갤러리 열기')},
  camera(){S.viewing=null;S.screen='cam';armFocus();S.sel=false;S.picked.clear();S.open=null;log('카메라로 돌아감')},
  tab(v){S.tab=v;S.open=null;S.viewing=null;S.sel=false;S.picked.clear();log(`탭: ${v==='b'?'앨범':'전체 사진'}`)},
  openb(v){S.open=+v;S.sel=false;S.picked.clear();log(`앨범 열기: ${bn(+v)}`)},

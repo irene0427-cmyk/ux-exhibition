@@ -144,7 +144,7 @@ const feed=s=>{const R=run,w=W(R.id),T=tasksOf(w),m=/^#(\d)$/.exec(s);if(m){if(T
  if(R.hold){if(s[0]==='@')(R.buf??=[]).push(s);return}if(w.free?.includes(R.i))return;chk(R,R.i,T[R.i].done,R.got,s)};
 const chk=(R,j,D,got,s)=>{if(!D)return;const all=[].concat(D);all.forEach((r,k)=>{const c=/^(\d)\*(.*)$/s.exec(r),n=c?+c[1]:1;if(new RegExp(c?c[2]:r).test(s))(got[k]??=new Set()).add(s);got[k]?.size>=n&&(got[k].ok=true)});if(all.every((r,k)=>got[k]?.ok))hit(j)};
 /* 앱 전환(직전과 다른 앱 아이콘을 누름)과 고른 결과의 정확도 */
-const seen=(R,s)=>{const w=W(R.id),a=/^~정확 (\d+)\/(\d+)$/.exec(s);if(a){const c=R.acc||{ok:0,all:0};R.acc={ok:c.ok+ +a[1],all:c.all+ +a[2]};return}
+const seen=(R,s)=>{const w=W(R.id),a=/^~정확([ =])(\d+)\/(\d+)$/.exec(s);if(a){const c=a[1]===' '&&R.acc||{ok:0,all:0};R.acc={ok:c.ok+ +a[2],all:c.all+ +a[3]};return}
  if(s[0]==='@'&&w.apps)for(const[k,r]of Object.entries(w.apps))if(new RegExp(r).test(s)){if(R.app&&R.app!==k)R.sw++;R.app=k;break}};
 addEventListener('message',e=>{const d=e.data,R=run;if(!d?.uxshow||!R||e.source!==$('#proto')?.contentWindow||!W(R.id))return;if(R.i<0){if(d.uxshow==='ev'&&Array.isArray(d.s)){const c=JSON.stringify(R.acc);d.s.forEach(s=>typeof s==='string'&&s.startsWith('~정확')&&seen(R,s));if(c!==JSON.stringify(R.acc))keepRun(W(R.id),R)}return}
  if(d.uxshow==='tap'){if(!R.at){R.at=new Date().toISOString();R.t0=Date.now();R.taps=0}if(R.taps<999)R.taps++;R.all=(R.all||0)+1;if(R.taps===1)keepRun(W(R.id),R)}
