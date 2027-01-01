@@ -83,16 +83,16 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 main:has(.toc){--toc:250px;--vw:calc(100vw - var(--toc))}
 main:has(.toc)>.g{padding-left:calc(var(--toc) + max(16px,calc(var(--vw)*.05),calc((var(--vw) - 1320px)/2)))}
 /* 높이 0으로 흐름에서 빠져 있고, 화면 위에 붙어 따라옴. 위치는 카테고리 제목 윗선에 맞춤 */
-main:has(.toc)>.toc{display:block;position:sticky;top:clamp(44px,6vw,88px);height:0;z-index:2;width:calc(var(--toc) - 48px);margin-left:24px;color:var(--ink);transition:color .4s}
-.toc .pan{padding-top:2px}
-.toc p{margin:0 0 14px;font-size:11px;letter-spacing:.04em;color:var(--soft);font-weight:500}
+main:has(.toc)>.toc{display:block;position:sticky;top:50vh;height:0;z-index:2;width:calc(var(--toc) - 64px);margin-left:40px;color:var(--ink);transition:color .4s}
+.toc .pan{transform:translateY(-50%)}
+.toc p{margin:0 0 12px;font-size:11px;letter-spacing:.04em;color:var(--ink);opacity:.45;font-weight:500}
 .toc ul{list-style:none;margin:0;padding:0;position:relative;counter-reset:n}
 .toc li{counter-increment:n}
-.toc a{display:grid;grid-template-columns:24px 1fr;align-items:baseline;padding:7px 0 8px;font-size:13px;line-height:1.3;color:var(--soft);text-decoration:none;font-weight:400;transition:color .35s}
+.toc a{display:grid;grid-template-columns:24px 1fr;align-items:baseline;padding:6px 0;font-size:13px;line-height:1.3;color:var(--ink);opacity:.42;text-decoration:none;font-weight:400;transition:opacity .35s}
 .toc a::before{content:counter(n,decimal-leading-zero);font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:inherit}
-.toc a:hover{color:var(--ink)}
-.toc a.on{color:var(--ink);font-weight:600}
-.toc .ln{position:absolute;left:0;right:0;top:0;height:1px;background:var(--ink);transform:translateY(var(--y,0px));transition:transform .55s cubic-bezier(.3,.7,.2,1),background-color .4s;pointer-events:none}
+.toc a:hover{opacity:.8}
+.toc a.on{opacity:1;font-weight:500}
+.toc .ln{position:absolute;left:-16px;top:0;width:10px;height:1px;background:var(--ink);transform:translateY(var(--y,0px));transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .4s;pointer-events:none}
 }
 @media(prefers-reduced-motion:reduce){.toc a,.toc .ln,.toc,.toc .pan{transition:none}}
 .cat{scroll-margin-top:8px}
@@ -184,7 +184,7 @@ const home=()=>{const ws=works();
  cats().map(c=>{const l=ws.filter(w=>w.cat===c.id);return `<section class="cat g" id="c-${h(c.id)}" data-tone="${(c.tone|0)%9}"><div class="top"><div><h2>${h(c.name)}</h2>${c.desc?`<p>${h(c.desc)}</p>`:''}</div>${editing?`<button class="btn s o" data-act="cat" data-id="${h(c.id)}">카테고리 수정</button>`:''}</div>
  <div class="rail${c.rows>1?' wrap':''}" data-c="${h(c.id)}" tabindex="0" role="region" aria-label="${h(c.name)} 작품">${l.map(w=>`<a class="it" href="#${editing?'e':'w'}-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}${editing?`<a class="it add" href="#new-${h(c.id)}">작품 추가</a>`:l.length?'':'<p>아직 걸린 작품이 없어요.</p>'}</div></section>`}).join('');
  /* 목차: 누르면 부드럽게 내려가고, 화면에 보이는 카테고리에 표시 */
- const toc=$('.toc');if(toc){const mark=()=>{let on=null;for(const c of $$('.cat'))if(c.getBoundingClientRect().top<=120)on=c.id;else break;if(!on)on=$('.cat')?.id;$$('a',toc).forEach(a=>a.classList.toggle('on','c-'+a.dataset.c===on));const a=$('a.on',toc),bar=$('.ln',toc);if(a&&bar){const u=a.closest('ul').getBoundingClientRect(),r=a.getBoundingClientRect();bar.style.setProperty('--y',(r.bottom-u.top-1)+'px')}toc.dataset.tone=document.getElementById(on)?.dataset.tone??''};
+ const toc=$('.toc');if(toc){const mark=()=>{let on=null;for(const c of $$('.cat'))if(c.getBoundingClientRect().top<=120)on=c.id;else break;if(!on)on=$('.cat')?.id;$$('a',toc).forEach(a=>a.classList.toggle('on','c-'+a.dataset.c===on));const a=$('a.on',toc),bar=$('.ln',toc);if(a&&bar){const u=a.closest('ul').getBoundingClientRect(),r=a.getBoundingClientRect();bar.style.setProperty('--y',(r.top-u.top+r.height/2)+'px')}toc.dataset.tone=document.getElementById(on)?.dataset.tone??''};
   toc.onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const c=document.getElementById('c-'+a.dataset.c);if(!c)return;history.replaceState(null,'',a.getAttribute('href'));c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
   onscroll=mark;mark()}
  $$('.rail').forEach(r=>{r.style.scrollBehavior='auto';r.scrollLeft=left[r.dataset.c]||0;r.style.scrollBehavior='';const f=()=>{left[r.dataset.c]=r.scrollLeft};r.onscroll=f;const go=d=>r.scrollBy({left:d*r.clientWidth*.75});
