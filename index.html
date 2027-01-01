@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UX Design 최종 전시</title>
+<title>26-2 UX Design 과제 전시</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{color-scheme:light;--bg:#f0f0f0;--ink:#111;--soft:#4d4d4d;--pale:#6a6d6e;--line:#111;--bad:#9c3328}
@@ -26,8 +26,8 @@ a{color:inherit}button,input,textarea,select{font:inherit;color:inherit}
 <style>
 header{background:#111;color:#fff;--ink:#fff;display:flex;align-items:center;gap:4px 24px;padding-block:10px;flex-wrap:wrap}
 header>a{font-weight:700;font-size:20px;letter-spacing:-.02em;text-decoration:none;margin-right:auto;min-height:44px;display:flex;align-items:center}
-.find{position:relative;flex:0 1 210px;display:flex;align-items:center}.find svg{position:absolute;left:0;width:16px;pointer-events:none}
-.find input{width:100%;height:44px;padding:0 32px 0 26px;border:0;background:linear-gradient(#fff,#fff) 0 calc(100% - 7px)/100% 1px no-repeat;color:#fff;font-size:16px;border-radius:0;appearance:none}.find input::placeholder{color:#d0d2d3;opacity:1}.find input:focus{outline:0;background-size:100% 2px}.find input::-webkit-search-cancel-button{display:none}
+.find{position:relative;flex:0 1 210px;display:flex;align-items:center}.find svg{position:absolute;left:0;width:16px;pointer-events:none;color:#a9acad}.find:focus-within svg{color:#fff}
+.find input{width:100%;height:44px;padding:0 32px 0 26px;border:0;background:linear-gradient(#a9acad,#a9acad) 0 calc(100% - 7px)/100% 1px no-repeat;color:#fff;font-size:16px;border-radius:0;appearance:none}.find input::placeholder{color:#808384;opacity:1}.find input:focus{outline:0;background-image:linear-gradient(#fff,#fff);background-size:100% 2px}.find input::-webkit-search-cancel-button{display:none}
 .find button{position:absolute;right:-12px;width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:18px;line-height:1}
 .fd{padding-block:clamp(32px,4.2vw,60px) 80px;min-height:calc(100vh - 64px)}.fd h1{font-size:32px;margin-bottom:clamp(24px,3vw,40px)}
 .fd .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,42vw),1fr));gap:44px clamp(16px,2.1vw,30px)}
@@ -47,7 +47,7 @@ header>a{font-weight:700;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .dot{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#e0218acc;border:2px solid #fff;pointer-events:none}.dot.d{width:14px;height:14px;margin:-7px;background:#e0218a99;border-width:1px}
 </style>
 
-<header class="g"><a href="#" id="brand">UX Design 최종 전시</a><div class="find" role="search" id="find"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg><input type="search" id="q" placeholder="제목, 이름 검색" aria-label="작품 제목이나 만든 사람 이름 검색" autocomplete="off" spellcheck="false" maxlength="40"><button id="qx" aria-label="검색어 지우기" hidden>×</button></div></header>
+<header class="g"><a href="#" id="brand">26-2 UX Design 과제 전시</a><div class="find" role="search" id="find"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg><input type="search" id="q" placeholder="제목, 이름 검색" aria-label="작품 제목이나 만든 사람 이름 검색" autocomplete="off" spellcheck="false" maxlength="40"><button id="qx" aria-label="검색어 지우기" hidden>×</button></div></header>
 
 <style>
 .cat{padding-block:clamp(32px,4.2vw,60px) clamp(36px,4.5vw,64px);overflow:hidden}
@@ -235,8 +235,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='rm'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 삭제돼요';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='작품 삭제'}},4000);return}
   try{const c=draft.cat,i=draft.id;await db.doc('works/'+i).set({id:i,gone:true});D.works[i]={id:i,gone:true};draft=null;location.hash='c-'+c;say('삭제했어요')}catch{say('삭제하지 못했어요. 다시 눌러 주세요')}}
  if(a==='cat'){const c=cats().find(x=>x.id===id)||{name:'',desc:''},used=works().some(x=>x.cat===id);ask(`<h2>${id?'카테고리 수정':'카테고리 추가'}</h2><label for="dn">이름<input id="dn" required maxlength="30" value="${h(c.name)}"></label><label for="dd">한 줄 설명<input id="dd" maxlength="100" value="${h(c.desc)}"></label><div class="c"><button class="btn s" value="s">저장하기</button>${X}${id&&!used?'<button class="btn s o" value="d" formnovalidate>삭제</button>':''}</div>${id&&used?'<p class="hint" style="margin-top:14px">안에 작품이 없어야 삭제할 수 있어요.</p>':''}`,async v=>{const n=cats(),i=id||'k'+Date.now().toString(36),o=v==='d'?{id:i,gone:true}:{order:n.length,tone:n.length%6,...c,id:i,name:$('#dn').value.trim(),desc:$('#dd').value.trim()};await db.doc('cats/'+i).set(o);D.cats[i]=o;home();if(!id)document.getElementById('c-'+i)?.scrollIntoView()})}
- if(a==='site')ask(`<h2>전시 설정</h2><label for="sn">전시 이름<input id="sn" required maxlength="50" value="${h(D.site.name||'UX Design 최종 전시')}"></label><div class="c"><button class="btn s" value="s">저장하기</button>${X}</div>`,async()=>{const o={name:$('#sn').value.trim()};await db.doc('config/site').set(o);D.site=o;brand();home()})});
-const brand=()=>{$('#brand').textContent=D.site.name||'UX Design 최종 전시'};
+ if(a==='site')ask(`<h2>전시 설정</h2><label for="sn">전시 이름<input id="sn" required maxlength="50" value="${h(D.site.name||'26-2 UX Design 과제 전시')}"></label><div class="c"><button class="btn s" value="s">저장하기</button>${X}</div>`,async()=>{const o={name:$('#sn').value.trim()};await db.doc('config/site').set(o);D.site=o;brand();home()})});
+const brand=()=>{$('#brand').textContent=D.site.name||'26-2 UX Design 과제 전시'};
 /* ---------- 저장소 ---------- */
 const boot=async()=>{const use=n=>window.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null);
  use('user').then(async u=>{if(!u)return;canEdit=!!await u.canEdit();canWrite=await u.can('data.write');flush();again();watch()});
