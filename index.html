@@ -92,7 +92,7 @@ main:has(.toc)>.toc{display:block;position:sticky;top:50vh;height:0;z-index:2;wi
 .toc a::before{content:counter(n,decimal-leading-zero);font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:inherit}
 .toc a:hover{opacity:.8}
 .toc a.on{opacity:1;font-weight:500}
-.toc .ln{position:absolute;left:-16px;top:0;width:10px;height:1px;background:var(--ink);transform:translateY(var(--y,0px));transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .4s;pointer-events:none}
+.toc .ln{position:absolute;left:-14px;top:0;width:1px;height:var(--h,18px);background:var(--ink);transform:translateY(var(--y,0px));transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .4s;pointer-events:none}
 }
 @media(prefers-reduced-motion:reduce){.toc a,.toc .ln,.toc,.toc .pan{transition:none}}
 .cat{scroll-margin-top:8px}
@@ -184,7 +184,7 @@ const home=()=>{const ws=works();
  cats().map(c=>{const l=ws.filter(w=>w.cat===c.id);return `<section class="cat g" id="c-${h(c.id)}" data-tone="${(c.tone|0)%9}"><div class="top"><div><h2>${h(c.name)}</h2>${c.desc?`<p>${h(c.desc)}</p>`:''}</div>${editing?`<button class="btn s o" data-act="cat" data-id="${h(c.id)}">카테고리 수정</button>`:''}</div>
  <div class="rail${c.rows>1?' wrap':''}" data-c="${h(c.id)}" tabindex="0" role="region" aria-label="${h(c.name)} 작품">${l.map(w=>`<a class="it" href="#${editing?'e':'w'}-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}${editing?`<a class="it add" href="#new-${h(c.id)}">작품 추가</a>`:l.length?'':'<p>아직 걸린 작품이 없어요.</p>'}</div></section>`}).join('');
  /* 목차: 누르면 부드럽게 내려가고, 화면에 보이는 카테고리에 표시 */
- const toc=$('.toc');if(toc){const mark=()=>{let on=null;for(const c of $$('.cat'))if(c.getBoundingClientRect().top<=120)on=c.id;else break;if(!on)on=$('.cat')?.id;$$('a',toc).forEach(a=>a.classList.toggle('on','c-'+a.dataset.c===on));const a=$('a.on',toc),bar=$('.ln',toc);if(a&&bar){const u=a.closest('ul').getBoundingClientRect(),r=a.getBoundingClientRect();bar.style.setProperty('--y',(r.top-u.top+r.height/2)+'px')}toc.dataset.tone=document.getElementById(on)?.dataset.tone??''};
+ const toc=$('.toc');if(toc){const mark=()=>{let on=null;for(const c of $$('.cat'))if(c.getBoundingClientRect().top<=120)on=c.id;else break;if(!on)on=$('.cat')?.id;$$('a',toc).forEach(a=>a.classList.toggle('on','c-'+a.dataset.c===on));const a=$('a.on',toc),bar=$('.ln',toc);if(a&&bar){const u=a.closest('ul').getBoundingClientRect(),r=a.getBoundingClientRect();bar.style.setProperty('--y',(r.top-u.top+3)+'px');bar.style.setProperty('--h',(r.height-6)+'px')}toc.dataset.tone=document.getElementById(on)?.dataset.tone??''};
   toc.onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const c=document.getElementById('c-'+a.dataset.c);if(!c)return;history.replaceState(null,'',a.getAttribute('href'));c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
   onscroll=mark;mark()}
  $$('.rail').forEach(r=>{r.style.scrollBehavior='auto';r.scrollLeft=left[r.dataset.c]||0;r.style.scrollBehavior='';const f=()=>{left[r.dataset.c]=r.scrollLeft};r.onscroll=f;const go=d=>r.scrollBy({left:d*r.clientWidth*.75});
