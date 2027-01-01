@@ -582,7 +582,7 @@ function renderWorld(newId){
 $('layers').addEventListener('click',e=>{const l=e.target.closest('[data-lid]');if(!l)return;S.sel=new Set([l.dataset.lid]);renderWorld();});
 function toWorld(cx,cy){const r=fc.getBoundingClientRect(),k=r.width/fc.offsetWidth;return{x:((cx-r.left)/k-S.view.x)/S.view.z,y:((cy-r.top)/k-S.view.y)/S.view.z,k};}
 function viewCenter(){return{x:(fc.offsetWidth/2-130-S.view.x)/S.view.z,y:(fc.offsetHeight/2-S.view.y)/S.view.z};}
-function addImg(src,at,from){snapshot();const w=180,i={id:'n'+(++S.seq),type:'img',img:src.img,name:src.name,src:src.src,w,x:Math.round(at.x-w/2),y:Math.round(at.y-imgH({w,img:src.img})/2)};
+function addImg(src,at,from){snapshot();window.__sig&&__sig(/Instagram/.test(src.src||'')?1:2);const w=180,i={id:'n'+(++S.seq),type:'img',img:src.img,name:src.name,src:src.src,w,x:Math.round(at.x-w/2),y:Math.round(at.y-imgH({w,img:src.img})/2)};
   S.items.push(i);S.sel=new Set([i.id]);renderWorld(i.id);ftoast(`<span style="color:var(--fb)">✓</span> 출처 캡션이 같이 붙었습니다`);return i;}
 function setTool(t){S.tool=t;$('ftb').classList.toggle('hand',t==='hand');document.querySelectorAll('#tmenu p').forEach(p=>p.querySelector('span').textContent=p.dataset.t===t?'✓':'');fc.classList.toggle('hand',t==='hand');}
 $('ftb').querySelector('[data-tool=move]').addEventListener('click',()=>setTool('move'));

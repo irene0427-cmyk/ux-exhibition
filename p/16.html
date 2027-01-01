@@ -2186,4 +2186,4 @@ function resetUI(){var R=document.documentElement;R.classList.remove("fin");var 
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var sc=document.getElementById("screen");if(!sc||!sc.contains(t))return;var z=t.closest(".zbar");if(z){var r=z.getBoundingClientRect();if((e.clientX-r.left)/r.width>0.45&&ok3())fin();return}if((t.closest("#buy")||t.closest(".cb"))&&ok3())fin()},true);
 function ok3(){try{return !!(window.__tlCanBuy&&window.__tlCanBuy())}catch(e){return false}}
 })();
-</script></body></html>
+</script><style>.cvm{display:none!important}</style></body></html>

@@ -212,10 +212,11 @@ function startCam(){stopCam();var vid=$('vid');
   navigator.mediaDevices.getUserMedia({video:{facingMode:S.fac},audio:false}).then(function(s){stream=s;vid.srcObject=s;S.camOk=true;setVF()}).catch(function(){S.camOk=false;setVF()})}
 function stopCam(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
 $('flip').onclick=function(){S.fac=S.fac==='environment'?'user':'environment';startCam()};
+function exOf(a){if(a.ex||S.camOk)return a.ex;var l=Object.keys(S.albums).map(function(k){return S.albums[k].ex}).filter(Boolean);return l[0]}
 function setVF(){var k=S.items[S.idx],a=S.albums[k]||{},im=$('vimg'),v=$('vid'),b=$('vfb');
-  if(a.ex){im.src=a.ex;im.style.display='block';v.style.display='none';b.style.display='none'}
+  if(exOf(a)){im.src=exOf(a);im.style.display='block';v.style.display='none';b.style.display='none'}
   else{im.style.display='none';v.style.display=S.camOk?'block':'none';b.style.display=S.camOk?'none':'flex'}}
-function snap(){var k=S.items[S.idx],a=S.albums[k],src=a.ex;
+function snap(){var k=S.items[S.idx],a=S.albums[k],src=exOf(a);
   if(!src){var c=document.createElement('canvas');c.width=480;c.height=640;var x=c.getContext('2d'),v=$('vid');
     if(S.camOk&&v.videoWidth){var vw=v.videoWidth,vh=v.videoHeight,r=Math.min(vw/480,vh/640),sw=480*r,sh=640*r;x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,480,640)}
     else{var h=(S.photos.length*47)%360,g=x.createLinearGradient(0,0,480,640);g.addColorStop(0,'hsl('+h+',30%,92%)');g.addColorStop(1,'hsl('+((h+40)%360)+',30%,80%)');x.fillStyle=g;x.fillRect(0,0,480,640)}

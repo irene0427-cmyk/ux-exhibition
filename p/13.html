@@ -1212,13 +1212,13 @@ function moveDialog(name,total,done,cancel){
   const step=ts=>{if(stop)return;t0=t0||ts;const k=Math.min(1,(ts-t0)/dur);bar.style.width=(k*100)+'%';pc.textContent=Math.round(k*100)+'%';n.textContent=`${Math.min(total,Math.floor(k*total+ (k>=1?0:.0001)))}/${total}`;
     if(k<1)requestAnimationFrame(step);else{n.textContent=`${total}/${total}`;setTimeout(()=>end(done),300)}};
   requestAnimationFrame(step)}
-function moveOne(aid){const id=S.vlist[S.vidx],p=P.find(x=>x.id===id);if(p.kind==='ss'&&!p.albums.size&&isNewAlb(aid)){T2=true;__sig(2)}const h=p.home,a=new Set(p.albums);
+function moveOne(aid){const id=S.vlist[S.vidx],p=P.find(x=>x.id===id);if(p.kind==='ss'&&isNewAlb(aid)){T2=true;__sig(2)}const h=p.home,a=new Set(p.albums);
   const r=$('.vrow');if(r){r.remove();$('.vpill [data-act=v-move]').classList.remove('on')}
   moveDialog(albName(aid),1,()=>{p.home=false;p.albums=new Set([aid]);alb(aid).used=Date.now();const v=$('.viewer');if(!v)return;
     [$('.vsc',v),$('.vthumbs',v)].forEach(e=>{if(!e)return;e.classList.remove('reload');e.offsetWidth;e.classList.add('reload')});
     setTimeout(()=>toast(`${albName(aid)}(으)로 이동했어요`,'실행 취소',()=>{p.home=h;p.albums=a}),250)})}
 function moveSel(aid){
-  const ids=[...S.sel],before=ids.map(id=>{const p=P.find(x=>x.id===id);return [p,p.home,new Set(p.albums)]});if(isNewAlb(aid)&&before.some(([p,h,a])=>p.kind==='ss'&&!a.size)){T2=true;__sig(2)}
+  const ids=[...S.sel],before=ids.map(id=>{const p=P.find(x=>x.id===id);return [p,p.home,new Set(p.albums)]});if(isNewAlb(aid)&&before.some(([p])=>p.kind==='ss')){T2=true;__sig(2)}
   moveDialog(albName(aid),ids.length,()=>{
   before.forEach(([p])=>{p.home=false;p.albums=new Set([aid])});alb(aid).used=Date.now();
   S.sel=null;S.selKind=null;selIn=true;render();const b=$('.body');if(b){b.classList.remove('reload');b.offsetWidth;b.classList.add('reload')}

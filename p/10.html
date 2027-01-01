@@ -926,4 +926,4 @@ $('mback').onclick=()=>closeMaker();
 <script>
 document.getElementById('mkStart').onclick=async()=>{ await askSensor(); await startCam(); document.getElementById('start').style.display='none'; render(); openMaker(); };
 </script>
-</body></html>
+<script>/* 마우스로도 템플릿 줄을 넘길 수 있게 */(()=>{const t=document.getElementById('tlist');if(!t)return;t.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){t.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});let x=null,m=false;t.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){x=e.clientX;m=false}});addEventListener('pointermove',e=>{if(x===null)return;const d=e.clientX-x;if(m||Math.abs(d)>5){m=true;t.scrollLeft-=d;x=e.clientX}});addEventListener('pointerup',()=>{x=null});t.addEventListener('click',e=>{if(m){m=false;e.stopPropagation();e.preventDefault()}},true)})();</script></body></html>

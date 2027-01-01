@@ -464,7 +464,7 @@ else if(a==='toSpace')go({screen:'space'});
 else if(a==='pickAcct'){const ai=+b.dataset.i;go({acct:ai,folder:ai===S.acct?S.folder:0})}
 else if(a==='folder')go({screen:'folder'});
 else if(a==='hideCard')go({hideCard:true});
-else if(a==='closeDone')go({done:{...S.done,hidden:true}});
+else if(a==='closeDone')go({done:null,sel:{},hideCard:false});
 else if(a==='homeOk')go({homeAlert:false});
 else if(a==='openGallery')go({screen:'gallery'});
 else if(a==='openCamera')go({screen:'camera',camAlert:true});
