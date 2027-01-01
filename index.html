@@ -73,12 +73,15 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .work .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:32px clamp(32px,8vw,130px);align-items:center;margin-top:8px}
 .work h1{font-size:clamp(36px,4.8vw,64px)}.work .d{font-size:20px;margin:22px 0 32px;max-width:28em}.work .by{margin-top:12px;color:var(--soft)}
 .work .ph{width:min(38vw,390px,calc((100vh - 290px)*.466));min-width:230px;margin-right:clamp(0px,6vw,110px)}
+/* 목록과 상세 사이 전환: 누른 휴대폰이 커지며 자리로 가고, 글이 차례로 올라옴 */
+::view-transition-group(phone){animation-duration:.6s;animation-timing-function:cubic-bezier(.3,.75,.2,1)}::view-transition-old(phone){display:none}::view-transition-new(phone){animation:none}::view-transition-old(root),::view-transition-new(root){animation-duration:.4s}
+.enter .work>.txt,.enter .work .in>div:first-child>*,.enter .ex>div{animation:up .6s cubic-bezier(.2,.7,.2,1) backwards .12s}.enter .work .by{animation-delay:.18s}.enter .work .d{animation-delay:.24s}.enter .work .btn{animation-delay:.3s}.enter .ex>div{animation-delay:.36s}@keyframes up{from{opacity:0;transform:translateY(28px)}}
 @media(max-width:640px){.work .in{grid-template-columns:minmax(0,1fr)}.work .ph{width:min(72vw,300px);margin:8px auto 0}}
 /* test */
 .ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px clamp(32px,7vw,110px);padding-block:clamp(44px,6vw,84px) clamp(56px,7vw,100px);align-items:start}
 .ex h2{font-size:32px}.ex .d{font-size:16px;margin-top:16px;max-width:30em}.ex .hint{margin-top:10px}
 .m{border-top:2px solid var(--line);padding:14px 0 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 20px}.ms{margin-top:30px}.m h3{font-size:20px}.m p{font-size:16px;color:var(--soft);margin-top:4px}
-.m dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:end}.m dl div{display:flex;flex-direction:column}.m dt{font-size:16px;color:var(--soft)}.m dd{margin:0;font-size:20px;color:var(--soft);line-height:36px}.m dd.a{font-size:clamp(24px,2.3vw,32px);font-weight:650;letter-spacing:-.03em;color:var(--ink)}
+.m dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:end}.m dl div{display:flex;flex-direction:column}.m dl div:only-child{grid-column:2}.m dt{font-size:16px;color:var(--soft)}.m dd{margin:0;font-size:20px;color:var(--soft);line-height:36px}.m dd.a{font-size:clamp(24px,2.3vw,32px);font-weight:650;letter-spacing:-.03em;color:var(--ink)}
 .sit{font-size:24px;font-weight:650;letter-spacing:-.025em;line-height:1.4;margin-bottom:30px;max-width:22em}.mi{list-style:none;margin:0;padding:0;display:grid;gap:34px}.mi li{align-items:center;display:grid;grid-template-columns:52px minmax(0,1fr);gap:20px}.mi li>span{width:52px;height:52px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:650}.mi h3{font-size:20px}.mi p{margin-top:6px;font-size:16px;max-width:30em}
 .bar{position:sticky;top:0;z-index:3;background:var(--bg);padding-block:8px 16px}.tt{display:flex;align-items:center;gap:18px;font-size:16px}.tt b{color:var(--soft);font-weight:500}
 .ms1{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}.ms1 h2{flex:1 1 340px;font-size:clamp(20px,2vw,24px);line-height:1.3;letter-spacing:-.025em}.bt2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar>.hint{margin-top:8px}.nt{padding-block:0 12px}
@@ -242,7 +245,17 @@ const route=(jump)=>{unfind();$('#find').hidden=/^#t-/.test(location.hash);const
  else{home();if(jump&&k.startsWith('c-')){document.getElementById(k)?.scrollIntoView();return}}
  if(jump)scrollTo(0,m?.[1]==='t'&&$('.test')?$('.test').offsetTop:0)};
 const again=()=>{if(seek)return;const k=location.hash;if(/^#(e|new)-/.test(k)&&$('#ef'))return;if(/^#t-/.test(k)&&run&&$('.test')){const w=W(run.id);if(w&&!run.hold)panel(w);return}route()};
-addEventListener('hashchange',()=>route(true));
+/* 목록(검색 결과 포함)과 상세를 오갈 때만 전환 효과. 지원하지 않는 브라우저에서는 글만 올라옴 */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');let inT;
+const glide=()=>{const id=/^#w-(.+)$/.exec(decodeURIComponent(location.hash))?.[1],card=i=>$$('.it').find(a=>a.getAttribute('href')==='#w-'+i)?.querySelector('.ph'),from=id?card(id):glide.id&&$('.work .ph'),back=glide.id;glide.id=id;
+ if(!from||calm.matches||/^#(t|e|new)-/.test(location.hash))return route(true);
+ const root=document.documentElement;clearTimeout(inT);root.classList.remove('enter');
+ const swap=()=>{if(id){root.classList.add('enter');inT=setTimeout(()=>root.classList.remove('enter'),1300)}route(true)};
+ if(!document.startViewTransition)return swap();
+ const seenIn=e=>{const b=e?.getBoundingClientRect();return b&&b.right>0&&b.left<innerWidth&&b.bottom>0&&b.top<innerHeight};let to;if(seenIn(from))from.style.viewTransitionName='phone';
+ const v=document.startViewTransition(async()=>{from.style.viewTransitionName='';swap();to=id?$('.work .ph'):card(back);if(!to)return;if(!seenIn(to)){to=null;return}to.style.viewTransitionName='phone';const im=$('img',to);if(im){im.loading='eager';await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,250))])}});
+ v.ready.catch(()=>{});v.updateCallbackDone.catch(()=>{});v.finished.finally(()=>{if(to)to.style.viewTransitionName=''}).catch(()=>{})};
+addEventListener('hashchange',glide);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,w=run&&W(run.id);
  if(a==='step'&&!run.hold&&+b.dataset.i!==run.i){if(run.i>=0&&run.at&&!run.res[run.i])run.res[run.i]={ok:false,sec:+((Date.now()-run.t0)/1000).toFixed(1),taps:run.taps,...(w.apps?{apps:run.sw}:{})};goStep(w,+b.dataset.i);keepRun(w,run)}
  if(a==='score'){const q=w?.ask?.[run.ans.length];if(q){run.ans=[...run.ans,{q:q[0],v:+b.dataset.v,max:q[1],t:new Date().toISOString()}];keepRun(w,run);panel(w)}}
@@ -265,7 +278,7 @@ const boot=async()=>{const use=n=>window.claude?.use?claude.use(n).catch(()=>nul
 let seeing=false;
 const watch=()=>{if(seeing||!db||!canEdit)return;seeing=true;db.collection('sheetlog').limit(1000).onSnapshot(s=>{s.docs.forEach(x=>{const o=x.data().sent||[],c=sent[x.id]||[];sent[x.id]=[...new Set([...o,...c])]});if(!s.metadata.fromCache){logOk=true;toSheet()}},()=>{});
  db.collection('results').orderBy('at','desc').limit(1000).onSnapshot(s=>{results=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)resOk=true;toSheet()},()=>{})};
-const start=d=>{if(d?.run)run=d.run;if(d?.draft)draft=d.draft;brand();route(true);boot()};
+const start=d=>{if(d?.run)run=d.run;if(d?.draft)draft=d.draft;brand();route(true);glide.id=/^#w-(.+)$/.exec(decodeURIComponent(location.hash))?.[1];boot()};
 window.claude?.hot?.snapshot?.(()=>({run,draft}));
 window.claude?.hot?.ready?claude.hot.ready(start):start(window.claude?.hot?.data);
 }
