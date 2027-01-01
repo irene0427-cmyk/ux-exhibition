@@ -69,9 +69,6 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .it:hover h3,.it:focus-visible h3{background-position:0 100%;background-size:100% 1.5px}
 .it .by{margin-top:6px;font-size:16px;color:var(--soft)}
 .add{border:2px dashed var(--ink);border-radius:24px;display:grid;place-items:center;aspect-ratio:9/19.3;background:none;font-weight:650;text-decoration:none}
-@media(min-width:901px){.duo{--m:max(16px,5vw,calc((100vw - 1320px)/2));--p:clamp(20px,2.8vw,44px);--g:clamp(14px,1.7vw,24px);--s:min(calc((min(90vw,1320px) - 5*clamp(16px,2.1vw,30px))/5.25),calc((min(90vw,1320px) - (var(--k) - 2)*var(--g) - 2*var(--p))/var(--k)));display:grid;grid-template-columns:calc(var(--m) + var(--a)*var(--s) + (var(--a) - 1)*var(--g) + var(--p)) minmax(0,1fr);grid-template-rows:auto auto}
-.duo .cat{display:grid;grid-row:span 2;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}.duo .cat:first-child{padding-right:var(--p)}.duo .cat:last-child{padding-left:var(--p)}.duo .cat h2{font-size:clamp(28px,3.2vw,44px)}.duo .top{align-items:flex-start}
-.duo .rail{--gap:var(--g)}.duo .cat:first-child .rail{margin-right:calc(-1*var(--p));padding-right:var(--p)}.duo .cat:last-child .rail{margin-left:calc(-1*var(--p));padding-left:var(--p);scroll-padding-left:var(--p)}.duo .it{flex-basis:var(--s)}}
 @media(max-width:900px){.rail{--n:3.2}.it{flex-basis:calc((90vw - 3*var(--gap))/var(--n))}}
 @media(max-width:560px){.it{flex-basis:46vw}}
 /* work */
@@ -138,12 +135,10 @@ for(const e of['pointerover','focusin'])document.addEventListener(e,x=>{const a=
 const say=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>e.hidden=true,3500)};
 const sec=n=>n<10?n.toFixed(1)+'초':n<60?Math.round(n)+'초':Math.floor(n/60)+'분 '+Math.round(n%60)+'초';
 /* ---------- 화면 ---------- */
-/* half가 붙은 이웃한 두 카테고리는 나란히 놓음 */
-const duo=l=>{let o='';for(let i=0;i<l.length;i++){const[a,x]=l[i],[b,y]=l[i+1]||[];if(a&&b){o+=`<div class="duo" style="--a:${a};--k:${a+b}">${x}${y}</div>`;i++}else o+=x}return o};
 const home=()=>{const ws=works();
  app.innerHTML=(editing?`<div class="g" style="padding-bottom:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" data-act="cat">카테고리 추가</button><button class="btn s o" data-act="site">전시 이름 바꾸기</button></div>`:'')+
- duo(cats().map(c=>{const l=ws.filter(w=>w.cat===c.id);return [c.half?l.length:0,`<section class="cat g" id="c-${h(c.id)}" data-tone="${(c.tone|0)%9}"><div class="top"><div><h2>${h(c.name)}</h2>${c.desc?`<p>${h(c.desc)}</p>`:''}</div>${editing?`<button class="btn s o" data-act="cat" data-id="${h(c.id)}">카테고리 수정</button>`:''}</div>
- <div class="rail" data-c="${h(c.id)}" tabindex="0" role="region" aria-label="${h(c.name)} 작품">${l.map(w=>`<a class="it" href="#${editing?'e':'w'}-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}${editing?`<a class="it add" href="#new-${h(c.id)}">작품 추가</a>`:l.length?'':'<p>아직 걸린 작품이 없어요.</p>'}</div></section>`]}));
+ cats().map(c=>{const l=ws.filter(w=>w.cat===c.id);return `<section class="cat g" id="c-${h(c.id)}" data-tone="${(c.tone|0)%9}"><div class="top"><div><h2>${h(c.name)}</h2>${c.desc?`<p>${h(c.desc)}</p>`:''}</div>${editing?`<button class="btn s o" data-act="cat" data-id="${h(c.id)}">카테고리 수정</button>`:''}</div>
+ <div class="rail" data-c="${h(c.id)}" tabindex="0" role="region" aria-label="${h(c.name)} 작품">${l.map(w=>`<a class="it" href="#${editing?'e':'w'}-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}${editing?`<a class="it add" href="#new-${h(c.id)}">작품 추가</a>`:l.length?'':'<p>아직 걸린 작품이 없어요.</p>'}</div></section>`}).join('');
  $$('.rail').forEach(r=>{r.style.scrollBehavior='auto';r.scrollLeft=left[r.dataset.c]||0;r.style.scrollBehavior='';const f=()=>{left[r.dataset.c]=r.scrollLeft};r.onscroll=f;const go=d=>r.scrollBy({left:d*r.clientWidth*.75});
   /* 넘치는 줄은 마우스로 잡아서 밂. 터치와 트랙패드는 원래대로 */
   const fits=()=>r.scrollWidth<=r.clientWidth+4;r.onpointerenter=()=>r.classList.toggle('pan',!fits());r.ondragstart=e=>e.preventDefault();
