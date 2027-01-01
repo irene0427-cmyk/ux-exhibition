@@ -6,10 +6,10 @@
 <title>UX Design 최종 전시</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light;--bg:#f3f1ec;--ink:#121319;--soft:#454752;--line:#121319;--bad:#9c3328}
+:root{color-scheme:light;--bg:#ecedec;--ink:#121319;--soft:#454752;--line:#121319;--bad:#9c3328}
 [data-tone]{background:var(--bg);color:var(--ink);--soft:#2c2e38}
-[data-tone="0"]{--bg:#3c3e4a;--ink:#fff;--soft:#dcdde0;--line:#fff}[data-tone="1"]{--bg:#b6b8ab}[data-tone="2"]{--bg:#9fa3ad;--soft:#20222a}
-[data-tone="3"]{--bg:#cdc2b4}[data-tone="4"]{--bg:#e0dfd2}[data-tone="5"]{--bg:#c6ccd1}
+[data-tone="0"]{--bg:#3b3d43;--ink:#fff;--soft:#dcdde0;--line:#fff}[data-tone="1"]{--bg:#b0b2ae}[data-tone="2"]{--bg:#a0a3a8;--soft:#20222a}
+[data-tone="3"]{--bg:#c2bfbb}[data-tone="4"]{--bg:#d8d8d5}[data-tone="5"]{--bg:#c9ccce}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1,h2{font-weight:650;letter-spacing:-.035em;line-height:1.08}h3{font-size:18px;font-weight:700;letter-spacing:-.015em;line-height:1.35}
@@ -24,25 +24,30 @@ a{color:inherit}button,input,textarea,select{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-header{background:#1e2028;color:#f3f1ec;--ink:#f3f1ec;display:flex;align-items:center;gap:4px 24px;padding-block:10px;flex-wrap:wrap}
+header{background:#1c1d21;color:#f4f4f3;--ink:#f4f4f3;display:flex;align-items:center;gap:4px 24px;padding-block:10px;flex-wrap:wrap}
 header>a{font-weight:700;font-size:18px;letter-spacing:-.02em;text-decoration:none;margin-right:auto;min-height:44px;display:flex;align-items:center}
-header nav{display:flex;gap:20px;align-items:center}
+.find{position:relative;flex:0 1 300px;display:flex;align-items:center}.find svg{position:absolute;left:15px;width:18px;pointer-events:none;opacity:.75}
+.find input{width:100%;height:44px;padding:0 44px 0 42px;border:1.5px solid #ffffff3d;border-radius:99px;background:#ffffff14;color:#fff;font-size:16px;appearance:none}.find input::placeholder{color:#c9cacd}.find input:focus{outline:0;border-color:#fff;background:#ffffff24}.find input::-webkit-search-cancel-button{display:none}
+.find button{position:absolute;right:0;width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:20px;line-height:1}
+.fd{padding-block:clamp(32px,4.2vw,60px) 80px;min-height:calc(100vh - 64px)}.fd h1{font-size:clamp(28px,3.4vw,44px);margin-bottom:clamp(24px,3vw,40px)}
+.fd .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,42vw),1fr));gap:44px clamp(16px,2.1vw,30px)}
+@media(max-width:560px){.find{flex:1 1 100%;margin-bottom:6px}}
 .note{padding-block:10px;font-size:14px;color:var(--soft)}
 /* phone */
 .ph{container-type:inline-size;position:relative;isolation:isolate;width:100%;aspect-ratio:9/19.3;flex:none}
-/* 금속 테두리 한 겹: 모서리마다 빛이 돌고, 단면이 둥글게 보이도록 안팎 가장자리만 살짝 어두움 */
-.fr{position:absolute;inset:0;border-radius:15cqw;padding:2.7cqw;background:conic-gradient(from 0deg at 50% 50%,#8d9097,#b4b7bd 5%,#fbfbfc 7.5%,#a3a6ad 10%,#74777f 17%,#8f9299 26%,#74777f 38%,#b9bbc1 41%,#eff0f1 43%,#8b8e95 46%,#7b7e86 50%,#8b8e95 54%,#dcdde0 57%,#a3a6ad 59.5%,#70737b 64%,#94979e 74%,#777a82 86%,#c3c5ca 90%,#fff 92.5%,#adb0b6 95%,#8d9097);box-shadow:inset 0 0 .5cqw .1cqw #24262ccc,inset 0 0 1.1cqw .5cqw #ffffff59,0 2cqw 4cqw -1cqw #0005,0 9cqw 14cqw -5cqw #0007}
+/* 검은 금속 테두리 한 겹: 모서리마다 빛이 돌고, 단면이 둥글게 보임 */
+.fr{position:absolute;inset:0;border-radius:15cqw;padding:2.7cqw;background:conic-gradient(from 0deg at 50% 50%,#2a2b2f,#3c3e43 5%,#a4a7ad 7.5%,#3a3c41 10%,#1b1c1f 17%,#303136 26%,#191a1d 38%,#4a4c52 41%,#85888e 43%,#2c2d32 46%,#1d1e21 50%,#2c2d32 54%,#74777d 57%,#3a3c41 59.5%,#191a1d 64%,#34363b 74%,#1b1c1f 86%,#54565c 90%,#babdc2 92.5%,#45474c 95%,#2a2b2f);box-shadow:inset 0 0 .45cqw .1cqw #000,inset 0 0 1.1cqw .45cqw #ffffff2e,0 2cqw 4cqw -1cqw #0005,0 9cqw 14cqw -5cqw #0008}
 .fr::before,.fr::after{content:"";position:absolute;z-index:-1;width:2cqw;border-radius:.6cqw}
-.fr::before{left:-1cqw;top:30cqw;height:57cqw;background:linear-gradient(90deg,#50535a,#c9cbcf 40%,#7b7e86);-webkit-mask:linear-gradient(#000 0 13%,#0000 13% 26%,#000 26% 59%,#0000 59% 66%,#000 66%);mask:linear-gradient(#000 0 13%,#0000 13% 26%,#000 26% 59%,#0000 59% 66%,#000 66%)}
-.fr::after{right:-1cqw;top:50cqw;height:31cqw;background:linear-gradient(270deg,#50535a,#c9cbcf 40%,#7b7e86)}
+.fr::before{left:-1cqw;top:30cqw;height:57cqw;background:linear-gradient(90deg,#0d0e10,#5d6066 40%,#1f2024);-webkit-mask:linear-gradient(#000 0 13%,#0000 13% 26%,#000 26% 59%,#0000 59% 66%,#000 66%);mask:linear-gradient(#000 0 13%,#0000 13% 26%,#000 26% 59%,#0000 59% 66%,#000 66%)}
+.fr::after{right:-1cqw;top:50cqw;height:31cqw;background:linear-gradient(270deg,#0d0e10,#5d6066 40%,#1f2024)}
 .sc{position:relative;height:100%;border-radius:12.4cqw;overflow:hidden;background:#fff;color:#16181d}
 .fr .sc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,#ffffff24,#ffffff0d 24%,#fff0 24.4%);box-shadow:inset 0 0 .5cqw #0009}
 .sc>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.ui{height:100%;display:grid;place-content:center;text-align:center;background:#e0dfd2;font-size:7cqw;font-weight:700;line-height:1.4}
+.ui{height:100%;display:grid;place-content:center;text-align:center;background:#d8d8d5;font-size:7cqw;font-weight:700;line-height:1.4}
 .dot{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#e0218acc;border:2px solid #fff;pointer-events:none}.dot.d{width:14px;height:14px;margin:-7px;background:#e0218a99;border-width:1px}
 </style>
 
-<header class="g"><a href="#" id="brand">UX Design 최종 전시</a></header>
+<header class="g"><a href="#" id="brand">UX Design 최종 전시</a><div class="find" role="search" id="find"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg><input type="search" id="q" placeholder="작품 제목이나 이름 검색" aria-label="작품 제목이나 만든 사람 이름 검색" autocomplete="off" spellcheck="false" maxlength="40"><button id="qx" aria-label="검색어 지우기" hidden>×</button></div></header>
 
 <style>
 .cat{padding-block:clamp(32px,4.2vw,60px) clamp(36px,4.5vw,64px);overflow:hidden}
@@ -73,7 +78,7 @@ header nav{display:flex;gap:20px;align-items:center}
 .ms1{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}.ms1 h2{flex:1 1 340px;font-size:clamp(21px,2vw,28px);line-height:1.3;letter-spacing:-.025em}.bt2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar>.hint{margin-top:8px}.nt{padding-block:0 12px}
 .stp{display:flex;gap:12px;list-style:none;margin:0;padding:0}.stp li{display:contents}.stp button{width:40px;height:40px;padding:0;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:inherit;font-weight:650;font-size:16px;color:var(--ink);background:none;cursor:pointer;transition:background .25s,color .25s}.stp .dn button{background:var(--ink);color:var(--bg)}.stp .nw button{outline:3px solid var(--ink);outline-offset:3px}.stp .dn svg{animation:ck .3s ease-out}@keyframes ck{from{transform:scale(.3)}}@media(prefers-reduced-motion:reduce){.stp .dn svg{animation:none}}.sc{display:flex;gap:8px;flex-wrap:wrap}.sc button{min-width:44px;height:44px;padding:0 12px;border:1.5px solid var(--ink);border-radius:22px;background:none;color:var(--ink);font:inherit;font-weight:650;font-size:16px;cursor:pointer}.sc button:hover,.sc button:focus-visible{background:var(--ink);color:var(--bg)}.scl{margin:0;font-size:14px}
 .vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.stage{overflow:hidden;overflow:clip}.stage iframe{display:block;width:100%;height:100%;border:0;background:#fff;transform-origin:0 0}.nop{background:#f3f1ec;color:#121319;display:flex;flex-wrap:wrap;gap:32px 64px;align-items:center;justify-content:center;padding:56px 5vw}.nop .ph{width:240px}.nop h2{font-size:32px}.nop p{margin:14px 0 24px;max-width:24em}
+.stage{overflow:hidden;overflow:clip}.stage iframe{display:block;width:100%;height:100%;border:0;background:#fff;transform-origin:0 0}.nop{background:#ecedec;color:#121319;display:flex;flex-wrap:wrap;gap:32px 64px;align-items:center;justify-content:center;padding:56px 5vw}.nop .ph{width:240px}.nop h2{font-size:32px}.nop p{margin:14px 0 24px;max-width:24em}
 .tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;list-style:none;margin:0;padding:0}.tk li{border-top:2px solid var(--line);padding-top:10px}.tk h3{display:flex;gap:10px}
 .warn{color:var(--bad);font-weight:600}
 @media(max-width:760px){.ex{grid-template-columns:minmax(0,1fr)}}
@@ -195,15 +200,33 @@ const form=(w,isNew)=>{if(draft?.id!==w.id)draft=JSON.parse(JSON.stringify({auth
 const shrink=async f=>{try{const b=await createImageBitmap(f);if(b.width<=1080)return f;const c=document.createElement('canvas');c.width=1080;c.height=Math.round(b.height*1080/b.width);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/webp',.92))}catch{return f}};
 const ask=(html,cb)=>{dlg.innerHTML=`<form>${html}</form>`;dlg.showModal();$('form',dlg).onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b?.value==='x')return dlg.close();if(!db)return say('저장소에 연결되지 않았어요');b&&(b.disabled=true);try{if(await cb(b?.value)!==false)dlg.close()}catch{say('저장하지 못했어요. 다시 눌러 주세요')}b&&(b.disabled=false)}};
 const X='<button class="btn s o" value="x" formnovalidate>취소</button>';
+/* ---------- 검색: 제목과 만든 사람. 초성(ㅂㅅㅇ)과 입력 중인 글자도 찾음 ---------- */
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',JONG=['',...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+const TWO={ㄳ:'ㄱㅅ',ㄵ:'ㄴㅈ',ㄶ:'ㄴㅎ',ㄺ:'ㄹㄱ',ㄻ:'ㄹㅁ',ㄼ:'ㄹㅂ',ㄽ:'ㄹㅅ',ㄾ:'ㄹㅌ',ㄿ:'ㄹㅍ',ㅀ:'ㄹㅎ',ㅄ:'ㅂㅅ',ㅘ:'ㅗㅏ',ㅙ:'ㅗㅐ',ㅚ:'ㅗㅣ',ㅝ:'ㅜㅓ',ㅞ:'ㅜㅔ',ㅟ:'ㅜㅣ',ㅢ:'ㅡㅣ'};
+const two=s=>s.replace(/./gu,c=>TWO[c]||c),norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/\s+/g,'');
+const cho=c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?CHO[n/588|0]:c},jamo=c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?two(CHO[n/588|0]+JUNG[(n%588)/28|0]+JONG[n%28]):two(c)};
+const exact=(s,q)=>{for(let i=0;i+q.length<=s.length;i++)if([...q].every((c,k)=>c===s[i+k]||CHO.includes(c)&&c===cho(s[i+k])))return i;return -1};
+const loose=(s,q)=>{const a=[...s].map(jamo),j=[...q].map(jamo).join('');for(let i=0;i<a.length;i++)if(a.slice(i).join('').startsWith(j))return i;return -1};
+const search=t=>{const q=two(norm(t)),ws=works();for(const f of[exact,loose]){const l=ws.map(w=>{const a=f(norm(w.author),q),b=f(norm(w.title),q);return[w,a===0?0:b===0?1:a>0?2:b>0?3:9]}).filter(x=>x[1]<9).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);if(l.length)return l}return[]};
+const qi=$('#q'),finding=()=>!!norm(qi.value);let seek=false;
+const unfind=()=>{qi.value='';$('#qx').hidden=true;seek=false};
+const find=()=>{$('#qx').hidden=!qi.value;if(!finding()){if(seek){seek=false;route(true)}return}
+ const l=search(qi.value),cn=w=>cats().find(c=>c.id===w.cat)?.name;
+ app.innerHTML=`<section class="fd g"><h1 role="status">${l.length?`‘${h(qi.value.trim())}’ 작품 ${l.length}개`:`‘${h(qi.value.trim())}’에 맞는 작품이 없어요`}</h1>${l.length?`<div class="gr">${l.map(w=>`<a class="it" href="#w-${h(w.id)}">${phone(w)}<h3>${h(w.title)}</h3><p class="by">${h([w.author,cn(w)].filter(Boolean).join(' · '))}</p><p>${h(w.desc)}</p></a>`).join('')}</div>`:'<p>작품 제목이나 만든 사람 이름의 일부만 적어도 찾을 수 있어요.</p>'}</section>`;
+ if(!seek){seek=true;scrollTo(0,0)}};
+qi.addEventListener('input',find);qi.addEventListener('keydown',e=>{if(e.key==='Escape'&&qi.value){e.preventDefault();qi.value='';find()}});
+$('#qx').onclick=()=>{qi.value='';find();qi.focus()};
+/* 이미 그 주소에 있으면 hashchange가 오지 않으므로 직접 옮김 */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&seek&&(a.getAttribute('href')===(location.hash||'#'))){e.preventDefault();unfind();route(true)}});
 /* ---------- 이동 ---------- */
 const newIds={};
-const route=(jump)=>{const k=decodeURIComponent(location.hash.slice(1)),m=k.match(/^(w|t|e|new)-(.+)$/);clearInterval(tick);let w;
+const route=(jump)=>{unfind();$('#find').hidden=/^#t-/.test(location.hash);const k=decodeURIComponent(location.hash.slice(1)),m=k.match(/^(w|t|e|new)-(.+)$/);clearInterval(tick);let w;
  if(run&&(m?.[1]!=='t'||m[2]!==run.id)){if(run.at&&W(run.id)){run.left=true;keepRun(W(run.id),run)}run=null}if(m?.[1]!=='e'&&m?.[1]!=='new')draft=null;
  if(m?.[1]==='new'&&canEdit){newIds[m[2]]??=draft?.isNew?draft.id:'w'+Date.now().toString(36);form({id:newIds[m[2]],cat:m[2],title:'',desc:'',isNew:true},true)}
  else if(m&&(w=W(m[2]))&&(m[1]!=='e'||canEdit)){m[1]==='w'?work(w):m[1]==='t'?test(w):form(w)}
  else{home();if(jump&&k.startsWith('c-')){document.getElementById(k)?.scrollIntoView();return}}
  if(jump)scrollTo(0,m?.[1]==='t'&&$('.test')?$('.test').offsetTop:0)};
-const again=()=>{const k=location.hash;if(/^#(e|new)-/.test(k)&&$('#ef'))return;if(/^#t-/.test(k)&&run&&$('.test')){const w=W(run.id);if(w&&!run.hold)panel(w);return}route()};
+const again=()=>{if(seek)return;const k=location.hash;if(/^#(e|new)-/.test(k)&&$('#ef'))return;if(/^#t-/.test(k)&&run&&$('.test')){const w=W(run.id);if(w&&!run.hold)panel(w);return}route()};
 addEventListener('hashchange',()=>route(true));
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,w=run&&W(run.id);
  if(a==='step'&&!run.hold&&+b.dataset.i!==run.i){if(run.i>=0&&run.at&&!run.res[run.i])run.res[run.i]={ok:false,sec:+((Date.now()-run.t0)/1000).toFixed(1),taps:run.taps,...(w.apps?{apps:run.sw}:{})};goStep(w,+b.dataset.i);keepRun(w,run)}
