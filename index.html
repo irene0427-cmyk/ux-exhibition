@@ -76,24 +76,25 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .rail.wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px var(--gap);overflow:visible;scroll-snap-type:none}
 @media(max-width:900px){.rail.wrap{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.rail.wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* 왼쪽 목차: 카테고리 배경 위에 반투명 판으로 떠 있음. 누르면 그 자리로 내려가고, 표시 선이 미끄러져 옮겨감. 넓은 화면에서만 */
+/* 왼쪽 목차: 번호와 이름만. 판이나 그림자 없이 카테고리 색 위에 바로 놓이고, 보고 있는 카테고리의 글자색을 따른다.
+   보고 있는 항목 아래로 1px 선이 미끄러져 옮겨감. 넓은 화면에서만 */
 .toc{display:none}
 @media(min-width:1180px){
 main:has(.toc){--toc:290px;--vw:calc(100vw - var(--toc))}
 main:has(.toc)>.g{padding-left:calc(var(--toc) + max(16px,calc(var(--vw)*.05),calc((var(--vw) - 1320px)/2)))}
-/* 높이 0으로 흐름에서 빠져 있고, 판만 화면 위에 붙어 따라옴 */
-main:has(.toc)>.toc{display:block;position:sticky;top:20px;height:0;z-index:2;width:calc(var(--toc) - 40px);margin-left:20px;color:#111;--ink:#111;--soft:#4d4d4d;--pale:#6a6d6e}
-.toc .pan{padding:22px 18px 20px;max-height:calc(100vh - 40px);overflow:auto;background:rgba(255,255,255,.62);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.07)}
-.toc p{font-size:12px;letter-spacing:.02em;color:var(--pale);margin:0 0 10px 14px}
-.toc ul{list-style:none;margin:0;padding:0;position:relative}
-.toc li{position:relative}
-.toc a{display:flex;align-items:baseline;gap:8px;padding:8px 8px 8px 14px;border-radius:10px;font-size:15px;line-height:1.35;color:var(--soft);text-decoration:none;transition:color .25s,transform .35s cubic-bezier(.3,.7,.2,1),background-color .25s}
-.toc a small{margin-left:auto;font-size:12px;color:var(--pale);font-variant-numeric:tabular-nums;transition:color .25s}
-.toc a:hover{color:var(--ink);background:rgba(17,17,17,.05)}
-.toc a.on{color:var(--ink);font-weight:650;transform:translateX(4px)}.toc a.on small{color:var(--ink)}
-.toc .bar{position:absolute;left:0;top:0;width:3px;height:36px;border-radius:2px;background:var(--ink);transform:translateY(var(--y,0px));transition:transform .5s cubic-bezier(.3,.7,.2,1),height .3s;pointer-events:none}
+/* 높이 0으로 흐름에서 빠져 있고, 화면 위에 붙어 따라옴. 위치는 카테고리 제목 윗선에 맞춤 */
+main:has(.toc)>.toc{display:block;position:sticky;top:clamp(44px,6vw,88px);height:0;z-index:2;width:calc(var(--toc) - 56px);margin-left:max(16px,2.5vw);color:var(--ink);transition:color .4s}
+.toc .pan{border-top:1px solid var(--ink);padding-top:10px;transition:border-color .4s}
+.toc p{margin:0 0 18px;font-size:12px;letter-spacing:.04em;color:var(--ink);font-weight:500}
+.toc ul{list-style:none;margin:0;padding:0;position:relative;counter-reset:n}
+.toc li{counter-increment:n}
+.toc a{display:grid;grid-template-columns:30px 1fr;align-items:baseline;padding:9px 0 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent);font-size:15px;line-height:1.3;color:var(--soft);text-decoration:none;font-weight:400;transition:color .35s,border-color .4s}
+.toc a::before{content:counter(n,decimal-leading-zero);font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:inherit}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:600}
+.toc .ln{position:absolute;left:0;right:0;top:0;height:1px;background:var(--ink);transform:translateY(var(--y,0px));transition:transform .55s cubic-bezier(.3,.7,.2,1),background-color .4s;pointer-events:none}
 }
-@media(prefers-reduced-motion:reduce){.toc a,.toc .bar{transition:none}}
+@media(prefers-reduced-motion:reduce){.toc a,.toc .ln,.toc,.toc .pan{transition:none}}
 .cat{scroll-margin-top:8px}
 /* work */
 .work{min-height:calc(100vh - 150px);display:grid;align-content:center;padding-block:48px}
@@ -179,11 +180,11 @@ const sec=n=>n<10?n.toFixed(1)+'초':n<60?Math.round(n)+'초':Math.floor(n/60)+'
 /* ---------- 화면 ---------- */
 const home=()=>{const ws=works();
  app.innerHTML=(editing?`<div class="g" style="padding-bottom:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" data-act="cat">카테고리 추가</button><button class="btn s o" data-act="site">전시 이름 바꾸기</button></div>`:'')+
- `<nav class="toc" aria-label="카테고리 목차"><div class="pan"><p>카테고리</p><ul><i class="bar"></i>${cats().map(c=>`<li><a href="#c-${h(c.id)}" data-c="${h(c.id)}">${h(c.name)}<small>${ws.filter(w=>w.cat===c.id).length}</small></a></li>`).join('')}</ul></div></nav>`+
+ `<nav class="toc" aria-label="카테고리 목차"><div class="pan"><p>카테고리</p><ul><i class="ln"></i>${cats().map(c=>`<li><a href="#c-${h(c.id)}" data-c="${h(c.id)}">${h(c.name)}</a></li>`).join('')}</ul></div></nav>`+
  cats().map(c=>{const l=ws.filter(w=>w.cat===c.id);return `<section class="cat g" id="c-${h(c.id)}" data-tone="${(c.tone|0)%9}"><div class="top"><div><h2>${h(c.name)}</h2>${c.desc?`<p>${h(c.desc)}</p>`:''}</div>${editing?`<button class="btn s o" data-act="cat" data-id="${h(c.id)}">카테고리 수정</button>`:''}</div>
  <div class="rail${c.rows>1?' wrap':''}" data-c="${h(c.id)}" tabindex="0" role="region" aria-label="${h(c.name)} 작품">${l.map(w=>`<a class="it" href="#${editing?'e':'w'}-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}${editing?`<a class="it add" href="#new-${h(c.id)}">작품 추가</a>`:l.length?'':'<p>아직 걸린 작품이 없어요.</p>'}</div></section>`}).join('');
  /* 목차: 누르면 부드럽게 내려가고, 화면에 보이는 카테고리에 표시 */
- const toc=$('.toc');if(toc){const mark=()=>{let on=null;for(const c of $$('.cat'))if(c.getBoundingClientRect().top<=120)on=c.id;else break;if(!on)on=$('.cat')?.id;$$('a',toc).forEach(a=>a.classList.toggle('on','c-'+a.dataset.c===on));const a=$('a.on',toc),bar=$('.bar',toc);if(a&&bar){const u=a.closest('ul').getBoundingClientRect(),r=a.getBoundingClientRect();bar.style.setProperty('--y',(r.top-u.top)+'px');bar.style.height=r.height+'px'}};
+ const toc=$('.toc');if(toc){const mark=()=>{let on=null;for(const c of $$('.cat'))if(c.getBoundingClientRect().top<=120)on=c.id;else break;if(!on)on=$('.cat')?.id;$$('a',toc).forEach(a=>a.classList.toggle('on','c-'+a.dataset.c===on));const a=$('a.on',toc),bar=$('.ln',toc);if(a&&bar){const u=a.closest('ul').getBoundingClientRect(),r=a.getBoundingClientRect();bar.style.setProperty('--y',(r.bottom-u.top-1)+'px')}toc.dataset.tone=document.getElementById(on)?.dataset.tone??''};
   toc.onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const c=document.getElementById('c-'+a.dataset.c);if(!c)return;history.replaceState(null,'',a.getAttribute('href'));c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
   onscroll=mark;mark()}
  $$('.rail').forEach(r=>{r.style.scrollBehavior='auto';r.scrollLeft=left[r.dataset.c]||0;r.style.scrollBehavior='';const f=()=>{left[r.dataset.c]=r.scrollLeft};r.onscroll=f;const go=d=>r.scrollBy({left:d*r.clientWidth*.75});
