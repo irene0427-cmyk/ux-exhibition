@@ -450,7 +450,7 @@ else if(a==='slide'){if(px!=null&&(Math.abs(e.clientX-px)>8||Math.abs(e.clientY-
 if(k.includes(j))k=k.filter(x=>x!==j);else k.push(j);
 go({keep:{...S.keep,[i[0]]:k},sel:{...S.sel,[i[0]]:k.length<nOf(i)},pv:j});scrollCar(j,false)}
 else if(a==='prevScene'||a==='nextScene'){const cur=ITEMS.find(x=>x[0]===S.scene),sc=its(cur[1]),i=sc[sc.findIndex(x=>x[0]===S.scene)+(a==='nextScene'?1:-1)];if(i){go({scene:i[0],pv:kept(i)[0]??0});scrollCar(S.pv,false)}}
-else if(a==='sceneDone')go({screen:'space'});
+else if(a==='sceneDone'){const i=ITEMS.find(x=>x[0]===S.scene);if(i&&kept(i).length===1)__sig(2);go({screen:'space'})}
 else if(a==='item'){if(px!=null&&(Math.abs(e.clientX-px)>8||Math.abs(e.clientY-py)>8))return;const o={...S.sel};o[b.dataset.id]=!o[b.dataset.id];go({sel:o})}
 else if(a==='clear')go({confirm:true,cview:null});
 else if(a==='confirmClear')go({confirm:false,screen:'gallery',done:{mode:'clear',amt:sum()}});

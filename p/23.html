@@ -462,7 +462,7 @@ function bump(el){el.classList.remove("bump");void el.offsetWidth;el.classList.a
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1600)}
 
 /* 화면 전환 */
-function setScreen(m){
+function setScreen(m){if(m==="alb"&&F.shot)__sig(2);
   if(m==="home"){phone.classList.add("home");closeV();return}
   phone.classList.remove("home");
   phone.classList.toggle("coll",m!=="cam");phone.classList.toggle("alb",m==="alb");
