@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="boot">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>26-2 UX Design 과제 전시</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" href="f/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-display:block;src:url(f/PretendardVariable.woff2) format("woff2")}
+/* 글꼴과 첫 화면 썸네일이 준비되면 한 번에 나타남 */
+#app{transition:opacity .35s}.boot #app{opacity:0}
 :root{color-scheme:light;--bg:#f0f0f0;--ink:#111;--soft:#4d4d4d;--pale:#6a6d6e;--line:#111;--bad:#9c3328}
 [data-tone]{background:var(--bg);color:var(--ink);--soft:#2e3133}
 [data-tone="1"]{--bg:#b4c7cc;--pale:#485255}[data-tone="2"]{--bg:#b7babb;--pale:#474a4b}[data-tone="3"]{--bg:#d2dde0;--pale:#576164}[data-tone="5"]{--bg:#d9dbdb;--pale:#5d6061}[data-tone="6"]{--bg:#c3ced1;--pale:#4f595c}
@@ -42,7 +45,7 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .fr::after{right:-.9cqw;top:50cqw;height:31cqw;background:linear-gradient(270deg,#1a1b1d,#8b8d93 40%,#2a2b2e)}
 .fr .sc{position:relative;height:100%;border:1cqw solid #000;border-radius:13.3cqw;overflow:hidden;background:#fff;color:#16181d}
 .fr .sc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,#ffffff2b,#ffffff10 24%,#fff0 24.4%);box-shadow:inset 0 0 .6cqw #0006}
-.fr .sc>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.fr .sc{background-size:cover;background-position:top}.fr .sc>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .ui{height:100%;display:grid;place-content:center;text-align:center;background:#d9dbdb;font-size:7cqw;font-weight:700;line-height:1.4}
 .dot{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#e0218acc;border:2px solid #fff;pointer-events:none}.dot.d{width:14px;height:14px;margin:-7px;background:#e0218a99;border-width:1px}
 </style>
@@ -87,7 +90,7 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .ms1{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}.ms1 h2{flex:1 1 340px;font-size:clamp(20px,2vw,24px);line-height:1.3;letter-spacing:-.025em}.bt2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar>.hint{margin-top:8px}.nt{padding-block:0 12px}
 .stp{display:flex;gap:12px;list-style:none;margin:0;padding:0}.stp li{display:contents}.stp button{width:40px;height:40px;padding:0;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:inherit;font-weight:650;font-size:16px;color:var(--ink);background:none;cursor:pointer;transition:background .25s,color .25s}.stp .dn button{background:var(--ink);color:var(--bg)}.stp .nw button{outline:3px solid var(--ink);outline-offset:3px}.stp .dn svg{animation:ck .3s ease-out}@keyframes ck{from{transform:scale(.3)}}@media(prefers-reduced-motion:reduce){.stp .dn svg{animation:none}}.sc{display:flex;gap:8px;flex-wrap:wrap}.sc button{min-width:44px;height:44px;padding:0 12px;border:1.5px solid var(--ink);border-radius:22px;background:none;color:var(--ink);font:inherit;font-weight:650;font-size:16px;cursor:pointer}.sc button:hover,.sc button:focus-visible{background:var(--ink);color:var(--bg)}.scl{margin:0;font-size:16px}
 .vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.stage{overflow:hidden;overflow:clip}.stage iframe{display:block;width:100%;height:100%;border:0;background:#fff;transform-origin:0 0}.nop{background:#f0f0f0;color:#111;display:flex;flex-wrap:wrap;gap:32px 64px;align-items:center;justify-content:center;padding:56px 5vw}.nop .ph{width:240px}.nop h2{font-size:32px}.nop p{margin:14px 0 24px;max-width:24em}
+.stage{overflow:hidden;overflow:clip}.stage{position:relative}.stage .wait{position:absolute;inset:0;display:grid;place-items:center;background:#f0f0f0;transition:opacity .3s}.stage .wait.off{opacity:0;pointer-events:none}.wait .ph{width:min(60vw,calc((100vh - 200px)*.466));animation:wait 1.4s ease-in-out infinite alternate}@keyframes wait{to{opacity:.55}}.stage iframe{display:block;width:100%;height:100%;border:0;background:#fff;transform-origin:0 0}.nop{background:#f0f0f0;color:#111;display:flex;flex-wrap:wrap;gap:32px 64px;align-items:center;justify-content:center;padding:56px 5vw}.nop .ph{width:240px}.nop h2{font-size:32px}.nop p{margin:14px 0 24px;max-width:24em}
 .tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;list-style:none;margin:0;padding:0}.tk li{border-top:2px solid var(--line);padding-top:10px}.tk h3{display:flex;gap:10px}
 .warn{color:var(--bad);font-weight:600}
 @media(max-width:760px){.ex{grid-template-columns:minmax(0,1fr)}}
@@ -121,9 +124,14 @@ let D={works:{},cats:{},site:{}};try{D=JSON.parse(localStorage.getItem('uxshow')
 const cats=()=>{const m={};CATS.forEach((c,i)=>m[c.id]={order:i,...c});Object.assign(m,D.cats);return Object.values(m).filter(c=>!c.gone).sort((a,b)=>(a.order??99)-(b.order??99))};
 const works=()=>{const m={};BASE.forEach(w=>m[w.id]=w);Object.assign(m,D.works);return Object.values(m).filter(w=>!w.gone).sort((a,b)=>(a.author||'').localeCompare(b.author||'','ko')||(a.id<b.id?-1:1))};
 const W=id=>works().find(w=>w.id===id),tone=w=>(cats().find(c=>c.id===w.cat)?.tone??5)%7;
-const okId=s=>/^[\w-]{6,}$/.test(s||''),src=(w,img)=>okId(img)?'/_blob/'+img:okId(w.img)?'/_blob/'+w.img:/^c\/\d+\.webp$/.test(w.cover||'')?w.cover:'',shot=(w,img)=>src(w,img)?`<img src="${h(src(w,img))}" alt="${h(w.title)} 앱 화면" loading="lazy">`:'<div class="ui">앱 화면을<br>올려 주세요</div>';
+const okId=s=>/^[\w-]{6,}$/.test(s||''),src=(w,img)=>okId(img)?'/_blob/'+img:okId(w.img)?'/_blob/'+w.img:/^c\/\d+\.webp$/.test(w.cover||'')?w.cover:'',shot=(w,img)=>src(w,img)?`<img src="${h(src(w,img))}" alt="${h(w.title)} 앱 화면" decoding="sync">`:'<div class="ui">앱 화면을<br>올려 주세요</div>';
 const pf=w=>/^p\/\d+\.html$/.test(w.file||'')?w.file:'';
-const phone=(w,img,x='')=>`<div class="ph"><div class="fr"><div class="sc">${shot(w,img)}${x}</div></div></div>`;
+const small=w=>/^c\/\d+\.webp$/.test(w.cover||'')&&!okId(w.img)?w.cover.replace('c/','c/s/'):'';
+const phone=(w,img,x='')=>`<div class="ph"><div class="fr"><div class="sc"${!img&&small(w)?` style="background-image:url(${small(w)})"`:''}>${shot(w,img)}${x}</div></div></div>`;
+const card=w=>small(w)?`<div class="ph"><div class="fr"><div class="sc"><img src="${small(w)}" alt="${h(w.title)} 앱 화면" decoding="sync"></div></div></div>`:phone(w);
+/* 작은 썸네일은 처음에 모두 받아 두고, 큰 그림은 마우스를 올릴 때 미리 받음 */
+const kept=new Map(),keep=u=>{if(!u)return Promise.resolve();let i=kept.get(u);if(!i){i=new Image();i.src=u;kept.set(u,i)}return i.decode().catch(()=>{})};
+for(const e of['pointerover','focusin'])document.addEventListener(e,x=>{const a=x.target.closest?.('a.it'),w=a&&W((a.getAttribute('href')||'').slice(3));if(w)keep(src(w))});
 const say=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>e.hidden=true,3500)};
 const sec=n=>n<10?n.toFixed(1)+'초':n<60?Math.round(n)+'초':Math.floor(n/60)+'분 '+Math.round(n%60)+'초';
 const arrow=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d<0?'M12 4 6 10l6 6':'M8 4l6 6-6 6'}"/></svg>`;
@@ -131,17 +139,18 @@ const arrow=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strok
 const home=()=>{const ws=works();
  app.innerHTML=(editing?`<div class="g" style="padding-bottom:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" data-act="cat">카테고리 추가</button><button class="btn s o" data-act="site">전시 이름 바꾸기</button></div>`:'')+
  cats().map(c=>{const l=ws.filter(w=>w.cat===c.id);return `<section class="cat g" id="c-${h(c.id)}" data-tone="${(c.tone|0)%7}"><div class="top"><div><h2>${h(c.name)}</h2>${c.desc?`<p>${h(c.desc)}</p>`:''}</div>${editing?`<button class="btn s o" data-act="cat" data-id="${h(c.id)}">카테고리 수정</button>`:''}<div class="ar"><button data-go="-1" aria-label="${h(c.name)} 이전 작품">${arrow(-1)}</button><button data-go="1" aria-label="${h(c.name)} 다음 작품">${arrow(1)}</button></div></div>
- <div class="rail" data-c="${h(c.id)}" tabindex="0" role="region" aria-label="${h(c.name)} 작품">${l.map(w=>`<a class="it" href="#${editing?'e':'w'}-${h(w.id)}">${phone(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}${editing?`<a class="it add" href="#new-${h(c.id)}">작품 추가</a>`:l.length?'':'<p>아직 걸린 작품이 없어요.</p>'}</div></section>`}).join('');
+ <div class="rail" data-c="${h(c.id)}" tabindex="0" role="region" aria-label="${h(c.name)} 작품">${l.map(w=>`<a class="it" href="#${editing?'e':'w'}-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}${editing?`<a class="it add" href="#new-${h(c.id)}">작품 추가</a>`:l.length?'':'<p>아직 걸린 작품이 없어요.</p>'}</div></section>`}).join('');
  $$('.rail').forEach(r=>{r.style.scrollBehavior='auto';r.scrollLeft=left[r.dataset.c]||0;r.style.scrollBehavior='';const b=$$('.ar button',r.parentNode),f=()=>{left[r.dataset.c]=r.scrollLeft;b[0].disabled=r.scrollLeft<4;b[1].disabled=r.scrollLeft>r.scrollWidth-r.clientWidth-4};r.onscroll=f;f();const go=d=>r.scrollBy({left:d*r.clientWidth*.75});b.forEach(x=>x.onclick=()=>go(+x.dataset.go));r.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(d)}}})};
 const work=w=>{const T=tasksOf(w),ms=(w.metrics||[]).filter(m=>m.label||m.after);app.innerHTML=`<section class="work g" data-tone="${tone(w)}"><a class="txt" style="justify-self:start" href="#c-${h(w.cat)}">전시로 돌아가기</a><div class="in"><div><h1>${h(w.title)}</h1>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p class="d">${h(w.desc)}</p><a class="btn" href="#t-${h(w.id)}">테스트 시작하기</a></div>${phone(w)}</div></section>${T.length||ms.length?`<section class="ex g"><div>${ms.length?'<h2>이렇게 나아졌어요</h2>':'<h2>이런 상황이에요</h2>'}${ms.length||!w.sit?'':`<p class="d">${h(w.sit)}</p>`}${w.improve?`<p class="d">${h(w.improve)}</p>`:''}<div class="ms">${ms.map(m=>`<div class="m"><div><h3>${h(m.label)}</h3>${m.note?`<p>${h(m.note)}</p>`:''}</div><dl>${m.before?`<div><dt>기존</dt><dd>${h(m.before)}</dd></div>`:''}<div><dt>${m.before?'개선':'결과'}</dt><dd class="a">${h(m.after)}</dd></div></dl></div>`).join('')}</div></div><div>${w.sit&&ms.length?`<p class="sit">${h(w.sit)}</p>`:''}<ol class="mi" aria-label="미션">${T.map((t,i)=>`<li><span>${i+1}</span><div><h3>${h(t.text)}</h3>${t.desc?`<p>${h(t.desc)}</p>`:''}</div></li>`).join('')}</ol></div></section>`:''}`};
 const tasksOf=w=>(w.tasks||[]).filter(t=>t.text).slice(0,4);
 const test=w=>{const T=tasksOf(w);if(run?.id!==w.id)run={id:w.id,i:0,res:[],taps:0,t0:0,got:{},sw:0,app:'',acc:null,ans:[]};
- app.innerHTML=`<div class="test" data-tone="${tone(w)}"><section class="bar g" id="bar"></section>${w.note?`<p class="g note nt">${h(w.note)}</p>`:''}<div class="stage">${pf(w)?`<iframe id="proto" title="${h(w.title)} 프로토타입" ${/26|36/.test(w.file)?'':`src="${pf(w)}"`} sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock" allow="camera; microphone; accelerometer; gyroscope"></iframe>`:`<div class="nop">${phone(w)}<div><h2>프로토타입을 준비하고 있어요</h2><p>곧 이 자리에서 직접 해볼 수 있어요.</p></div></div>`}</div></div>`;panel(w);fit();if(/26|36/.test(w.file))parts($('#proto'),w.file)};
+ app.innerHTML=`<div class="test" data-tone="${tone(w)}"><section class="bar g" id="bar"></section>${w.note?`<p class="g note nt">${h(w.note)}</p>`:''}<div class="stage">${pf(w)?`<iframe id="proto" title="${h(w.title)} 프로토타입" ${/26|36/.test(w.file)?'':`src="${pf(w)}"`} sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock" allow="camera; microphone; accelerometer; gyroscope"></iframe><div class="wait" aria-hidden="true">${card(w)}</div>`:`<div class="nop">${phone(w)}<div><h2>프로토타입을 준비하고 있어요</h2><p>곧 이 자리에서 직접 해볼 수 있어요.</p></div></div>`}</div></div>`;panel(w);fit();if($('#proto'))opened($('#proto'),/26|36/.test(w.file));if(/26|36/.test(w.file))parts($('#proto'),w.file)};
+const opened=(f,late)=>{const c=$('.stage .wait'),go=()=>{if(late&&!f.hasAttribute('srcdoc'))return;requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.add('off');setTimeout(()=>c.remove(),350)}))};f.addEventListener('load',go)};
 /* 프로토타입은 대부분 높이 820px 이상에서 만들어져서, 낮은 화면에서는 통째로 줄여 보여줌 */
 const fit=()=>{const f=$('#proto');if(!f)return;const st=f.parentNode,W0=st.clientWidth,H0=Math.max(440,innerHeight-120),m=W0<560,k=m?1:Math.min(1,H0/820,W0/1100);st.style.height=(m?Math.max(H0,620):H0)+'px';f.style.width=W0/k+'px';f.style.height=(m?Math.max(H0,620):H0/k)+'px';f.style.transform=k<1?`scale(${k})`:''};
 addEventListener('resize',fit);
 /* 이미지가 많은 작품은 조각을 모아 한 문서로 띄움 */
-const parts=async(f,file)=>{try{const n=file.slice(2,4),get=k=>fetch('p/'+n+'-'+k+'.json').then(x=>{if(!x.ok)throw 0;return x.json()}),[[pg],...im]=await Promise.all(['page',...({36:['img1','img2']}[n]||[])].map(get)),all=im.flat();if(f.isConnected)f.srcdoc=all.length?pg.replace(/@@(\d+)@@/g,(m,i)=>all[i]):pg}catch{say('작품을 불러오지 못했어요. 새로고침해 주세요')}};
+const parts=async(f,file)=>{try{const n=file.slice(2,4),get=k=>fetch('p/'+n+'-'+k+'.json').then(x=>{if(!x.ok)throw 0;return x.json()}),[[pg],...im]=await Promise.all(['page',...({36:['img1','img2']}[n]||[])].map(get)),all=im.flat();if(f.isConnected)f.srcdoc=all.length?pg.replace(/@@(\d+)@@/g,(m,i)=>all[i]):pg}catch{$('.stage .wait')?.remove();say('작품을 불러오지 못했어요. 새로고침해 주세요')}};
 const ready=w=>pf(w);
 /* ---------- 결과 저장: 미션 하나를 마칠 때마다 기기에 먼저 남기고 데이터로 올림. 못 올리면 남겨 두었다가 다시 올림 ---------- */
 let mem={},fl=null;
@@ -230,7 +239,7 @@ const qi=$('#q'),finding=()=>!!norm(qi.value);let seek=false;
 const unfind=()=>{qi.value='';$('#qx').hidden=true;seek=false};
 const find=()=>{$('#qx').hidden=!qi.value;if(!finding()){if(seek){seek=false;route(true)}return}
  const l=search(qi.value),cn=w=>cats().find(c=>c.id===w.cat)?.name;
- app.innerHTML=`<section class="fd g"><h1 role="status">${l.length?`‘${h(qi.value.trim())}’ 작품 ${l.length}개`:`‘${h(qi.value.trim())}’에 맞는 작품이 없어요`}</h1>${l.length?`<div class="gr">${l.map(w=>`<a class="it" href="#w-${h(w.id)}">${phone(w)}<h3>${h(w.title)}</h3><p class="by">${h([w.author,cn(w)].filter(Boolean).join(' · '))}</p><p>${h(w.desc)}</p></a>`).join('')}</div>`:'<p>작품 제목이나 만든 사람 이름의 일부만 적어도 찾을 수 있어요.</p>'}</section>`;
+ app.innerHTML=`<section class="fd g"><h1 role="status">${l.length?`‘${h(qi.value.trim())}’ 작품 ${l.length}개`:`‘${h(qi.value.trim())}’에 맞는 작품이 없어요`}</h1>${l.length?`<div class="gr">${l.map(w=>`<a class="it" href="#w-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3><p class="by">${h([w.author,cn(w)].filter(Boolean).join(' · '))}</p><p>${h(w.desc)}</p></a>`).join('')}</div>`:'<p>작품 제목이나 만든 사람 이름의 일부만 적어도 찾을 수 있어요.</p>'}</section>`;
  if(!seek){seek=true;scrollTo(0,0)}};
 qi.addEventListener('input',find);qi.addEventListener('keydown',e=>{if(e.key==='Escape'&&qi.value){e.preventDefault();qi.value='';find()}});
 $('#qx').onclick=()=>{qi.value='';find();qi.focus()};
@@ -247,13 +256,13 @@ const route=(jump)=>{unfind();$('#find').hidden=/^#t-/.test(location.hash);const
 const again=()=>{if(seek)return;const k=location.hash;if(/^#(e|new)-/.test(k)&&$('#ef'))return;if(/^#t-/.test(k)&&run&&$('.test')){const w=W(run.id);if(w&&!run.hold)panel(w);return}route()};
 /* 목록(검색 결과 포함)과 상세를 오갈 때만 전환 효과. 지원하지 않는 브라우저에서는 글만 올라옴 */
 const calm=matchMedia('(prefers-reduced-motion:reduce)');let inT;
-const glide=()=>{const id=/^#w-(.+)$/.exec(decodeURIComponent(location.hash))?.[1],card=i=>$$('.it').find(a=>a.getAttribute('href')==='#w-'+i)?.querySelector('.ph'),from=id?card(id):glide.id&&$('.work .ph'),back=glide.id;glide.id=id;
+const glide=()=>{const id=/^#w-(.+)$/.exec(decodeURIComponent(location.hash))?.[1],cardOf=i=>$$('.it').find(a=>a.getAttribute('href')==='#w-'+i)?.querySelector('.ph'),from=id?cardOf(id):glide.id&&$('.work .ph'),back=glide.id;glide.id=id;
  if(!from||calm.matches||/^#(t|e|new)-/.test(location.hash))return route(true);
  const root=document.documentElement;clearTimeout(inT);root.classList.remove('enter');
  const swap=()=>{if(id){root.classList.add('enter');inT=setTimeout(()=>root.classList.remove('enter'),1300)}route(true)};
  if(!document.startViewTransition)return swap();
  const seenIn=e=>{const b=e?.getBoundingClientRect();return b&&b.right>0&&b.left<innerWidth&&b.bottom>0&&b.top<innerHeight};let to;if(seenIn(from))from.style.viewTransitionName='phone';
- const v=document.startViewTransition(async()=>{from.style.viewTransitionName='';swap();to=id?$('.work .ph'):card(back);if(!to)return;if(!seenIn(to)){to=null;return}to.style.viewTransitionName='phone';const im=$('img',to);if(im){im.loading='eager';await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,250))])}});
+ const v=document.startViewTransition(async()=>{from.style.viewTransitionName='';swap();to=id?$('.work .ph'):cardOf(back);if(!to)return;if(!seenIn(to)){to=null;return}to.style.viewTransitionName='phone'});
  v.ready.catch(()=>{});v.updateCallbackDone.catch(()=>{});v.finished.finally(()=>{if(to)to.style.viewTransitionName=''}).catch(()=>{})};
 addEventListener('hashchange',glide);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,w=run&&W(run.id);
@@ -269,7 +278,7 @@ const brand=()=>{$('#brand').textContent=D.site.name||'26-2 UX Design 과제 전
 const boot=async()=>{const use=n=>window.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null);
  use('user').then(async u=>{if(!u)return;canEdit=!!await u.canEdit();canWrite=await u.can('data.write');flush();again();watch()});
  use('assets').then(a=>assets=a);
- use('mcp').then(m=>{mcp=m;toSheet()});db=await use('db');if(!db){again();return}flush();
+ use('mcp').then(m=>{mcp=m;toSheet()});db=await use('db');if(!db)return;flush();
  const keep=()=>{try{localStorage.setItem('uxshow',JSON.stringify(D))}catch{}again()},err=()=>{};
  const sub=n=>db.collection(n).limit(1000).onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;D[n]=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));keep()},err);sub('works');sub('cats');
  db.doc('config/site').onSnapshot(s=>{if(s.exists){D.site=s.data();brand();keep()}},err);
@@ -278,7 +287,9 @@ const boot=async()=>{const use=n=>window.claude?.use?claude.use(n).catch(()=>nul
 let seeing=false;
 const watch=()=>{if(seeing||!db||!canEdit)return;seeing=true;db.collection('sheetlog').limit(1000).onSnapshot(s=>{s.docs.forEach(x=>{const o=x.data().sent||[],c=sent[x.id]||[];sent[x.id]=[...new Set([...o,...c])]});if(!s.metadata.fromCache){logOk=true;toSheet()}},()=>{});
  db.collection('results').orderBy('at','desc').limit(1000).onSnapshot(s=>{results=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)resOk=true;toSheet()},()=>{})};
-const start=d=>{if(d?.run)run=d.run;if(d?.draft)draft=d.draft;brand();route(true);glide.id=/^#w-(.+)$/.exec(decodeURIComponent(location.hash))?.[1];boot()};
+const lift=()=>{const now=$$('#app img').filter(i=>{const b=i.getBoundingClientRect();return b.top<innerHeight&&b.left<innerWidth&&b.bottom>0});
+ Promise.race([Promise.all([document.fonts.load('650 20px "Pretendard Variable"','가'),...now.map(i=>i.decode().catch(()=>{}))]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{document.documentElement.classList.remove('boot');works().forEach(w=>keep(small(w)))})};
+const start=d=>{if(d?.run)run=d.run;if(d?.draft)draft=d.draft;brand();route(true);glide.id=/^#w-(.+)$/.exec(decodeURIComponent(location.hash))?.[1];lift();boot()};
 window.claude?.hot?.snapshot?.(()=>({run,draft}));
 window.claude?.hot?.ready?claude.hot.ready(start):start(window.claude?.hot?.data);
 }
