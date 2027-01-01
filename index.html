@@ -6,10 +6,10 @@
 <title>UX Design 최종 전시</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light;--bg:#f0f0f0;--ink:#111;--soft:#4d4d4d;--line:#111;--bad:#9c3328}
+:root{color-scheme:light;--bg:#f0f0f0;--ink:#111;--soft:#4d4d4d;--pale:#6a6d6e;--line:#111;--bad:#9c3328}
 [data-tone]{background:var(--bg);color:var(--ink);--soft:#2e3133}
-[data-tone="1"]{--bg:#b4c7cc}[data-tone="2"]{--bg:#b7babb}[data-tone="3"]{--bg:#d2dde0}[data-tone="5"]{--bg:#d9dbdb}
-[data-tone="4"]{--bg:#4d4d4d}[data-tone="0"]{--bg:#3a3a3a}[data-tone="4"],[data-tone="0"]{--ink:#fff;--soft:#e0e2e2;--line:#fff}
+[data-tone="1"]{--bg:#b4c7cc;--pale:#485255}[data-tone="2"]{--bg:#b7babb;--pale:#474a4b}[data-tone="3"]{--bg:#d2dde0;--pale:#576164}[data-tone="5"]{--bg:#d9dbdb;--pale:#5d6061}
+[data-tone="4"]{--bg:#4d4d4d;--pale:#c0c3c4}[data-tone="0"]{--bg:#3a3a3a;--pale:#aeb1b2}[data-tone="4"],[data-tone="0"]{--ink:#fff;--soft:#e0e2e2;--line:#fff}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1,h2{font-weight:650;letter-spacing:-.035em;line-height:1.08}h3{font-size:18px;font-weight:700;letter-spacing:-.015em;line-height:1.35}
@@ -52,20 +52,20 @@ header>a{font-weight:700;font-size:20px;letter-spacing:-.02em;text-decoration:no
 <style>
 .cat{padding-block:clamp(32px,4.2vw,60px) clamp(36px,4.5vw,64px);overflow:hidden}
 .cat .top{display:flex;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;margin-bottom:clamp(22px,2.6vw,36px)}
-.cat h2{font-size:clamp(36px,4vw,52px)}.cat .top>div:first-child{flex:1 1 300px}.cat .top p{margin-top:12px;max-width:34em;font-size:20px;line-height:1.5}
+.cat h2{font-size:clamp(36px,4.8vw,64px)}.cat .top>div:first-child{flex:1 1 300px}.cat .top p{margin-top:12px;max-width:34em;font-size:20px;line-height:1.5}
 .ar{display:flex;gap:8px}.ar button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:none;cursor:pointer;display:grid;place-items:center}.ar button:disabled{opacity:.3;cursor:default}.ar svg{width:20px}
 .rail{--n:5.25;--gap:clamp(16px,2.1vw,30px);display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;margin-inline:calc(-1*max(16px,5vw,calc((100vw - 1320px)/2)));padding:8px max(16px,5vw,calc((100vw - 1320px)/2)) 24px;scroll-padding-inline:max(16px,5vw,calc((100vw - 1320px)/2))}
 .rail::-webkit-scrollbar{display:none}
 .it{flex:0 0 calc((min(90vw,1320px) - 5*var(--gap))/var(--n));scroll-snap-align:start;text-decoration:none;display:block}
 .it h3{margin-top:22px;display:inline;box-shadow:none}.it .ph{margin-bottom:20px;transition:transform .25s}.it:hover .ph{transform:translateY(-6px)}.it:hover h3{text-decoration:underline;text-underline-offset:4px}
-.it p{font-size:16px;line-height:1.5;color:var(--soft);margin-top:4px}.it h3{font-size:20px}.it .by{margin-top:6px}
+.it p{font-size:14px;line-height:1.55;color:var(--pale);margin-top:4px}.it h3{font-size:20px}.it .by{margin-top:6px;font-size:16px;color:var(--soft)}
 .add{border:2px dashed var(--ink);border-radius:24px;display:grid;place-items:center;aspect-ratio:9/19.3;background:none;font-weight:650;text-decoration:none}
 @media(max-width:900px){.rail{--n:3.2}.it{flex-basis:calc((90vw - 3*var(--gap))/var(--n))}}
 @media(max-width:560px){.it{flex-basis:46vw}}
 /* work */
 .work{min-height:calc(100vh - 150px);display:grid;align-content:center;padding-block:28px 48px}
 .work .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:32px clamp(32px,8vw,130px);align-items:center;margin-top:8px}
-.work h1{font-size:clamp(36px,4vw,52px)}.work .d{font-size:20px;margin:22px 0 32px;max-width:28em}.work .by{margin-top:12px;color:var(--soft)}
+.work h1{font-size:clamp(36px,4.8vw,64px)}.work .d{font-size:20px;margin:22px 0 32px;max-width:28em}.work .by{margin-top:12px;color:var(--soft)}
 .work .ph{width:min(38vw,390px,calc((100vh - 290px)*.466));min-width:230px;margin-right:clamp(0px,6vw,110px)}
 @media(max-width:640px){.work .in{grid-template-columns:minmax(0,1fr)}.work .ph{width:min(72vw,300px);margin:8px auto 0}}
 /* test */
