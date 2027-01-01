@@ -82,7 +82,14 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .work .ph{width:var(--pw)}
 /* 목록과 상세 사이 전환: 누른 휴대폰이 커지며 자리로 가고, 글이 차례로 올라옴 */
 ::view-transition-group(phone){animation-duration:.6s;animation-timing-function:cubic-bezier(.3,.75,.2,1)}::view-transition-old(phone){display:none}::view-transition-new(phone){animation:none}::view-transition-old(root),::view-transition-new(root){animation-duration:.4s}
-.enter .back,.enter .tx>*,.enter .tt b,.enter .ms1,.enter .ex>div{animation:up .6s cubic-bezier(.2,.7,.2,1) backwards .12s}.enter .work .by{animation-delay:.18s}.enter .work .d{animation-delay:.24s}.enter .work .btn{animation-delay:.3s}.enter .ex>div{animation-delay:.36s}@keyframes up{from{opacity:0;transform:translateY(28px)}}
+/* 상세와 테스트 사이: 배경색 영역은 위로 접혀 미션 띠가 되고, 작품 화면은 통째로 오른쪽에서 들어옴. 돌아갈 때는 반대로 */
+:is([data-go=test],[data-go=back])::view-transition-group(*){animation-duration:.7s;animation-timing-function:cubic-bezier(.6,0,.1,1)}
+::view-transition-group(tone){overflow:clip;background:var(--vt)}::view-transition-old(tone),::view-transition-new(tone){height:100%;width:auto;max-width:none;object-fit:none;object-position:0 100%}::view-transition-old(tone){animation-duration:.28s}::view-transition-new(tone){animation-duration:.36s;animation-delay:.3s}
+::view-transition-group(stage){z-index:2;overflow:clip}::view-transition-group(head){z-index:1}
+[data-go=test]::view-transition-new(stage){animation:slide .7s cubic-bezier(.6,0,.1,1) both}[data-go=back]::view-transition-old(stage){animation:slideout .7s cubic-bezier(.6,0,.1,1) both}@keyframes slide{from{transform:translateX(100%)}}@keyframes slideout{to{transform:translateX(100%)}}
+[data-go=test]::view-transition-old(head){animation:lift .7s cubic-bezier(.6,0,.1,1) both}[data-go=back]::view-transition-new(head){animation:drop .7s cubic-bezier(.6,0,.1,1) both}@keyframes lift{to{transform:translateY(-100%)}}@keyframes drop{from{transform:translateY(-100%)}}
+[data-go=test]::view-transition-old(root),[data-go=back]::view-transition-new(root){animation:none;opacity:1}[data-go=test]::view-transition-new(root),[data-go=back]::view-transition-old(root){display:none}
+.enter .back,.enter .tx>*,.enter .ex>div{animation:up .6s cubic-bezier(.2,.7,.2,1) backwards .12s}.enter .work .by{animation-delay:.18s}.enter .work .d{animation-delay:.24s}.enter .work .btn{animation-delay:.3s}.enter .ex>div{animation-delay:.36s}@keyframes up{from{opacity:0;transform:translateY(28px)}}
 @media(max-width:640px){.work .in{grid-template-columns:minmax(0,1fr)}.tx{margin-top:20px}.work .ph{width:min(72vw,300px);margin:8px auto 0}}
 /* test */
 .ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px clamp(32px,7vw,110px);padding-block:clamp(44px,6vw,84px) clamp(56px,7vw,100px);align-items:start}
@@ -281,13 +288,16 @@ const cardOf=i=>$$('.it').find(a=>a.getAttribute('href')==='#w-'+i)?.querySelect
 let moving=null;const where=()=>{const m=/^#(w|t)-(.+)$/.exec(decodeURIComponent(location.hash));return m?[m[1],m[2]]:['h','']};
 const glide=()=>{const[k,id]=where(),[k0,id0]=glide.at||['h',''],root=document.documentElement;
  if(calm.matches||/^#(e|new)-/.test(location.hash))return route(true);
- const from=k==='w'?cardOf(id):k0==='w'?$('.work .ph'):null;clearTimeout(inT);root.classList.remove('enter');
- const swap=()=>{if(k!=='h'){root.classList.add('enter');inT=setTimeout(()=>root.classList.remove('enter'),1300)}route(true)};
+ const go=k==='t'?'test':k0==='t'?'back':'',from=go?null:k==='w'?cardOf(id):k0==='w'?$('.work .ph'):null;clearTimeout(inT);root.classList.remove('enter');
+ const swap=()=>{if(k==='w'&&!go){root.classList.add('enter');inT=setTimeout(()=>root.classList.remove('enter'),1300)}route(true)};
  if(!document.startViewTransition)return swap();
- const seenIn=e=>{const b=e?.getBoundingClientRect();return b&&b.right>0&&b.left<innerWidth&&b.bottom>0&&b.top<innerHeight};let to,done;if(from&&seenIn(from))from.style.viewTransitionName='phone';
- const mine=moving=new Promise(r=>done=r);
- const v=document.startViewTransition(()=>{if(from)from.style.viewTransitionName='';swap();to=!from?null:k==='w'?$('.work .ph'):k==='t'?$('.stage .ph'):cardOf(id0);if(!seenIn(to)){to=null;return}to.style.viewTransitionName='phone'});
- v.ready.catch(()=>{});v.updateCallbackDone.catch(()=>{});v.finished.catch(()=>{}).then(()=>{if(to)to.style.viewTransitionName='';if(moving===mine)moving=null;done()})};
+ const seenIn=e=>{const b=e?.getBoundingClientRect();return b&&b.right>0&&b.left<innerWidth&&b.bottom>0&&b.top<innerHeight};
+ /* 전환 동안만 이름표를 붙임 */
+ let tags=[];const tag=(e,n)=>{if(seenIn(e)){e.style.viewTransitionName=n;tags.push(e)}},untag=()=>{tags.forEach(e=>e.style.viewTransitionName='');tags=[]};
+ const mark=()=>{const a=$('.work')||$('#bar');tag(a,'tone');tag($('.stage'),'stage');if(!root.classList.contains('testing'))tag($('header'),'head');if(a)root.style.setProperty('--vt',getComputedStyle(a).backgroundColor)};
+ let done;const mine=moving=new Promise(r=>done=r);root.dataset.go=go;if(go)mark();else tag(from,'phone');
+ const v=document.startViewTransition(()=>{untag();swap();if(go)mark();else if(from)tag(k==='w'?$('.work .ph'):cardOf(id0),'phone')});
+ v.ready.catch(()=>{});v.updateCallbackDone.catch(()=>{});v.finished.catch(()=>{}).then(()=>{untag();if(moving===mine){moving=null;root.dataset.go=''}done()})};
 addEventListener('hashchange',glide);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,w=run&&W(run.id);
  if(a==='step'&&!run.hold&&+b.dataset.i!==run.i){if(run.i>=0&&run.at&&!run.res[run.i])run.res[run.i]={ok:false,sec:+((Date.now()-run.t0)/1000).toFixed(1),taps:run.taps,...(w.apps?{apps:run.sw}:{})};goStep(w,+b.dataset.i);keepRun(w,run)}
