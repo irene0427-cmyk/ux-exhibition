@@ -19,7 +19,7 @@ UX Design 수업 학생 36명의 작품을 소개하는 전시 웹사이트. 관
 
 ## 바꾸면 안 되는 것
 - `p/` 폴더, `gate.js`, `works.js`의 DONE, ASK, APPS, ACC. 바꾸면 테스트가 기록되지 않을 수 있다.
-- `index.html`에서 기록에 쓰는 부분: `#proto` iframe과 sandbox 속성, 프로토타입에 넣는 도우미 코드(`__sig`, `__ev`), `toGate`, `rowsOf`, localStorage 키(`uxshow-q`, `uxshow-s`). 디자인을 바꿔도 이 동작은 유지한다.
+- `index.html`에서 기록에 쓰는 부분: `#proto` iframe과 sandbox 속성, 프로토타입(`p/` 안의 도우미 코드)이 보내는 `uxshow` 메시지를 받는 부분, `toGate`, `rowsOf`, localStorage 키(`uxshow-q`, `uxshow-s`). 디자인을 바꿔도 이 동작은 유지한다.
 - 작품 수치와 글은 학생 보고서에서 가져온 것이다. 임의로 고치거나 지어내지 않는다.
 
 ## 지켜야 할 디자인 조건
