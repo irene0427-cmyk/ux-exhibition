@@ -57,9 +57,9 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .cat .top{display:flex;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;margin-bottom:clamp(22px,2.6vw,36px)}
 .cat h2{font-size:clamp(36px,4.8vw,64px)}.cat .top>div:first-child{flex:1 1 300px}.cat .top p{margin-top:12px;max-width:34em;font-size:16px;line-height:1.5}
 .rail.pan{cursor:grab}.rail.held{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;user-select:none}.rail.held a{pointer-events:none}
-.rail{--n:5.25;--gap:clamp(16px,2.1vw,30px);display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;margin-inline:calc(-1*max(16px,calc(var(--vw)*.05),calc((var(--vw) - 1320px)/2)));padding:8px max(16px,calc(var(--vw)*.05),calc((var(--vw) - 1320px)/2)) 24px;scroll-padding-inline:max(16px,calc(var(--vw)*.05),calc((var(--vw) - 1320px)/2))}
+.rail{--n:4;--gap:clamp(16px,2.1vw,30px);display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;margin-inline:calc(-1*max(16px,calc(var(--vw)*.05),calc((var(--vw) - 1320px)/2)));padding:8px max(16px,calc(var(--vw)*.05),calc((var(--vw) - 1320px)/2)) 24px;scroll-padding-inline:max(16px,calc(var(--vw)*.05),calc((var(--vw) - 1320px)/2))}
 .rail::-webkit-scrollbar{display:none}
-.it{flex:0 0 calc((min(calc(var(--vw)*.9),1320px) - 5*var(--gap))/var(--n));scroll-snap-align:start;text-decoration:none;display:block}
+.it{flex:0 0 calc((min(calc(var(--vw)*.9),1320px) - 3*var(--gap))/var(--n));scroll-snap-align:start;text-decoration:none;display:block}
 .it h3{margin-top:22px;display:inline;box-shadow:none}.it .ph{margin-bottom:20px;transition:transform .25s}.it:hover .ph{transform:translateY(-6px)}
 .it p{font-size:14px;line-height:1.55;color:var(--pale);margin-top:4px}.it h3{font-size:20px;padding-bottom:4px}
 /* 올리면 선이 왼쪽에서 오른쪽으로 그려지고, 떼면 오른쪽으로 빠짐. 두 줄 제목은 첫 줄부터 이어서 그려짐 */
@@ -69,23 +69,31 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 .it:hover h3,.it:focus-visible h3{background-position:0 100%;background-size:100% 1.5px}
 .it .by{margin-top:6px;font-size:16px;color:var(--soft)}
 .add{border:2px dashed var(--ink);border-radius:24px;display:grid;place-items:center;aspect-ratio:9/19.3;background:none;font-weight:650;text-decoration:none}
-@media(max-width:900px){.rail{--n:3.2}.it{flex-basis:calc((90vw - 3*var(--gap))/var(--n))}}
-@media(max-width:560px){.it{flex-basis:46vw}}
+@media(max-width:900px){.rail{--n:3}.it{flex-basis:calc((90vw - 2*var(--gap))/var(--n))}}
+@media(max-width:560px){.rail{--n:2}.it{flex-basis:calc((90vw - var(--gap))/2)}}
 
-/* 두 줄로 펼치는 카테고리: 가로로 넘기지 않고 모두 보임 */
+/* 두 줄로 펼치는 카테고리: 가로로 넘기지 않고 모두 보임. 카드 너비는 다른 줄과 같음 */
 .rail.wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px var(--gap);overflow:visible;scroll-snap-type:none}
 @media(max-width:900px){.rail.wrap{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.rail.wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* 왼쪽 목차: 카테고리 이름을 누르면 그 자리로 내려감. 넓은 화면에서만 */
+/* 왼쪽 목차: 카테고리 배경 위에 반투명 판으로 떠 있음. 누르면 그 자리로 내려가고, 표시 선이 미끄러져 옮겨감. 넓은 화면에서만 */
 .toc{display:none}
 @media(min-width:1180px){
-main:has(.toc){--toc:240px;--vw:calc(100vw - var(--toc));display:grid;grid-template-columns:var(--toc) minmax(0,1fr)}
-main:has(.toc)>*{grid-column:2}
-main:has(.toc)>.toc{display:block;grid-column:1;grid-row:1/span 40;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:clamp(44px,6vw,88px) 16px 40px max(16px,2vw);box-sizing:border-box}
-.toc p{font-size:13px;color:var(--pale);margin:0 0 14px 14px}
-.toc a{display:block;padding:7px 0 7px 12px;border-left:2px solid transparent;font-size:15px;line-height:1.35;color:var(--soft);text-decoration:none;transition:color .2s,border-color .2s}
-.toc a:hover{color:var(--ink)}.toc a.on{color:var(--ink);border-left-color:var(--ink);font-weight:650}
+main:has(.toc){--toc:290px;--vw:calc(100vw - var(--toc))}
+main:has(.toc)>.g{padding-left:calc(var(--toc) + max(16px,calc(var(--vw)*.05),calc((var(--vw) - 1320px)/2)))}
+/* 높이 0으로 흐름에서 빠져 있고, 판만 화면 위에 붙어 따라옴 */
+main:has(.toc)>.toc{display:block;position:sticky;top:20px;height:0;z-index:2;width:calc(var(--toc) - 40px);margin-left:20px;color:#111;--ink:#111;--soft:#4d4d4d;--pale:#6a6d6e}
+.toc .pan{padding:22px 18px 20px;max-height:calc(100vh - 40px);overflow:auto;background:rgba(255,255,255,.62);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.07)}
+.toc p{font-size:12px;letter-spacing:.02em;color:var(--pale);margin:0 0 10px 14px}
+.toc ul{list-style:none;margin:0;padding:0;position:relative}
+.toc li{position:relative}
+.toc a{display:flex;align-items:baseline;gap:8px;padding:8px 8px 8px 14px;border-radius:10px;font-size:15px;line-height:1.35;color:var(--soft);text-decoration:none;transition:color .25s,transform .35s cubic-bezier(.3,.7,.2,1),background-color .25s}
+.toc a small{margin-left:auto;font-size:12px;color:var(--pale);font-variant-numeric:tabular-nums;transition:color .25s}
+.toc a:hover{color:var(--ink);background:rgba(17,17,17,.05)}
+.toc a.on{color:var(--ink);font-weight:650;transform:translateX(4px)}.toc a.on small{color:var(--ink)}
+.toc .bar{position:absolute;left:0;top:0;width:3px;height:36px;border-radius:2px;background:var(--ink);transform:translateY(var(--y,0px));transition:transform .5s cubic-bezier(.3,.7,.2,1),height .3s;pointer-events:none}
 }
+@media(prefers-reduced-motion:reduce){.toc a,.toc .bar{transition:none}}
 .cat{scroll-margin-top:8px}
 /* work */
 .work{min-height:calc(100vh - 150px);display:grid;align-content:center;padding-block:48px}
@@ -171,11 +179,11 @@ const sec=n=>n<10?n.toFixed(1)+'초':n<60?Math.round(n)+'초':Math.floor(n/60)+'
 /* ---------- 화면 ---------- */
 const home=()=>{const ws=works();
  app.innerHTML=(editing?`<div class="g" style="padding-bottom:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" data-act="cat">카테고리 추가</button><button class="btn s o" data-act="site">전시 이름 바꾸기</button></div>`:'')+
- `<nav class="toc" aria-label="카테고리 목차"><p>카테고리</p>${cats().map(c=>`<a href="#c-${h(c.id)}" data-c="${h(c.id)}">${h(c.name)}</a>`).join('')}</nav>`+
+ `<nav class="toc" aria-label="카테고리 목차"><div class="pan"><p>카테고리</p><ul><i class="bar"></i>${cats().map(c=>`<li><a href="#c-${h(c.id)}" data-c="${h(c.id)}">${h(c.name)}<small>${ws.filter(w=>w.cat===c.id).length}</small></a></li>`).join('')}</ul></div></nav>`+
  cats().map(c=>{const l=ws.filter(w=>w.cat===c.id);return `<section class="cat g" id="c-${h(c.id)}" data-tone="${(c.tone|0)%9}"><div class="top"><div><h2>${h(c.name)}</h2>${c.desc?`<p>${h(c.desc)}</p>`:''}</div>${editing?`<button class="btn s o" data-act="cat" data-id="${h(c.id)}">카테고리 수정</button>`:''}</div>
  <div class="rail${c.rows>1?' wrap':''}" data-c="${h(c.id)}" tabindex="0" role="region" aria-label="${h(c.name)} 작품">${l.map(w=>`<a class="it" href="#${editing?'e':'w'}-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}${editing?`<a class="it add" href="#new-${h(c.id)}">작품 추가</a>`:l.length?'':'<p>아직 걸린 작품이 없어요.</p>'}</div></section>`}).join('');
  /* 목차: 누르면 부드럽게 내려가고, 화면에 보이는 카테고리에 표시 */
- const toc=$('.toc');if(toc){const mark=()=>{let on=null;for(const c of $$('.cat'))if(c.getBoundingClientRect().top<=120)on=c.id;else break;if(!on)on=$('.cat')?.id;$$('a',toc).forEach(a=>a.classList.toggle('on','c-'+a.dataset.c===on))};
+ const toc=$('.toc');if(toc){const mark=()=>{let on=null;for(const c of $$('.cat'))if(c.getBoundingClientRect().top<=120)on=c.id;else break;if(!on)on=$('.cat')?.id;$$('a',toc).forEach(a=>a.classList.toggle('on','c-'+a.dataset.c===on));const a=$('a.on',toc),bar=$('.bar',toc);if(a&&bar){const u=a.closest('ul').getBoundingClientRect(),r=a.getBoundingClientRect();bar.style.setProperty('--y',(r.top-u.top)+'px');bar.style.height=r.height+'px'}};
   toc.onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const c=document.getElementById('c-'+a.dataset.c);if(!c)return;history.replaceState(null,'',a.getAttribute('href'));c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
   onscroll=mark;mark()}
  $$('.rail').forEach(r=>{r.style.scrollBehavior='auto';r.scrollLeft=left[r.dataset.c]||0;r.style.scrollBehavior='';const f=()=>{left[r.dataset.c]=r.scrollLeft};r.onscroll=f;const go=d=>r.scrollBy({left:d*r.clientWidth*.75});
