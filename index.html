@@ -76,7 +76,7 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 /* 화살표는 휴대폰 위쪽 끝과 글 왼쪽 끝에 맞추고, 글은 그 아래에. 휴대폰 왼쪽은 아래 미션 열과 맞춤 */
 .work .in{--pw:max(230px,min(38vw,390px,calc((100vh - 290px)*.466)));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px clamp(32px,7vw,110px);align-items:start}.lf{display:flex;flex-direction:column;align-items:flex-start}
 /* 제목 글자 윗선 = 휴대폰 맨 위 옆 버튼의 윗선(폭의 30%). 34px는 화살표 영역, .09em은 글자 위 빈 공간 */
-.tx{margin-top:calc(var(--pw)*.3 - 34px)}.tx h1{margin-top:-.09em}
+.tx{margin-top:calc(var(--pw)*.3 - 34px)}.tx h1{margin-top:-.09em}.bt{display:flex;flex-wrap:wrap;gap:12px}.btn.o{transition:background .2s,color .2s}.btn.o:hover{background:var(--ink);color:var(--bg)}
 .back{width:52px;height:52px;flex:none;margin:-18px 0 0 -17px;display:grid;place-items:center}.back svg{width:26px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.back:hover svg,.back:focus-visible svg{transform:translateX(-7px)}
 .work h1{font-size:clamp(36px,4.8vw,64px)}.work .d{font-size:20px;margin:40px 0 32px;max-width:28em}.work .by{margin-top:12px;color:var(--soft)}
 .work .ph{width:var(--pw)}
@@ -89,7 +89,7 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 [data-go=test]::view-transition-new(stage){animation:slide .7s cubic-bezier(.6,0,.1,1) both}[data-go=back]::view-transition-old(stage){animation:slideout .7s cubic-bezier(.6,0,.1,1) both}@keyframes slide{from{transform:translateX(100%)}}@keyframes slideout{to{transform:translateX(100%)}}
 [data-go=test]::view-transition-old(head){animation:lift .7s cubic-bezier(.6,0,.1,1) both}[data-go=back]::view-transition-new(head){animation:drop .7s cubic-bezier(.6,0,.1,1) both}@keyframes lift{to{transform:translateY(-100%)}}@keyframes drop{from{transform:translateY(-100%)}}
 [data-go=test]::view-transition-old(root),[data-go=back]::view-transition-new(root){animation:none;opacity:1}[data-go=test]::view-transition-new(root),[data-go=back]::view-transition-old(root){display:none}
-.enter .back,.enter .tx>*,.enter .ex>div{animation:up .6s cubic-bezier(.2,.7,.2,1) backwards .12s}.enter .work .by{animation-delay:.18s}.enter .work .d{animation-delay:.24s}.enter .work .btn{animation-delay:.3s}.enter .ex>div{animation-delay:.36s}@keyframes up{from{opacity:0;transform:translateY(28px)}}
+.enter .back,.enter .tx>*,.enter .ex>div{animation:up .6s cubic-bezier(.2,.7,.2,1) backwards .12s}.enter .work .by{animation-delay:.18s}.enter .work .d{animation-delay:.24s}.enter .work .bt{animation-delay:.3s}.enter .ex>div{animation-delay:.36s}@keyframes up{from{opacity:0;transform:translateY(28px)}}
 @media(max-width:640px){.work .in{grid-template-columns:minmax(0,1fr)}.tx{margin-top:20px}.work .ph{width:min(72vw,300px);margin:8px auto 0}}
 /* test */
 .ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px clamp(32px,7vw,110px);padding-block:clamp(44px,6vw,84px) clamp(56px,7vw,100px);align-items:start}
@@ -120,6 +120,9 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{t
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:18px;align-items:center;margin-top:18px}.row label:first-child{margin-top:0}
 .up input{display:block;margin-top:8px;max-width:100%;font-weight:400;font-size:14px}.fm .c{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px;align-items:center}.hint{font-size:14px;color:var(--soft);font-weight:400}
 dialog{border:0;border-radius:20px;padding:28px;width:min(460px,92vw);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}dialog label{display:block;font-weight:650;margin-top:16px}dialog .c{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}dialog input[type=checkbox]{display:inline-block;width:20px;min-height:20px;height:20px;margin:0 8px 0 0;vertical-align:-4px}
+/* 알림 창 */
+dialog[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{animation:dim .28s}@keyframes pop{from{opacity:0;transform:translateY(16px)}}@keyframes dim{from{opacity:0}}dialog h2{font-size:24px;line-height:1.3}dialog .tl{margin-top:10px;font-size:16px;color:var(--soft)}dialog .ms2{min-height:26px;margin-top:10px;font-size:15px}dialog .ms2.bad{color:var(--bad)}
+dialog input:focus-visible{outline:2px solid var(--ink);outline-offset:-1px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:14px;font-weight:600;max-width:90vw;z-index:9}
 @media(max-width:600px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid;padding-block:8px}.stack td{border:0;padding:2px 0}.stack td:first-child{grid-column:1/-1}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}.stack td:first-child::before{display:none}}
 </style>
@@ -164,7 +167,7 @@ const home=()=>{const ws=works();
   r.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(d)}}})};
 /* 'OO (5점 만점)' 지표는 제목에서 괄호를 빼고 값에 4.6/5점으로 붙임 */
 const full=m=>+(/\s*\((\d+)점 만점\)/.exec(m.label)?.[1]||0),name=m=>h(String(m.label).replace(/\s*\(\d+점 만점\)/,'')),val=(m,v)=>{const k=full(m),n=/^([\d.]+)점$/.exec(v);return k&&n?`${n[1]}<small>/${k}점</small>`:h(v)};
-const work=w=>{const T=tasksOf(w),ms=(w.metrics||[]).filter(m=>m.label||m.after);app.innerHTML=`<section class="work g" data-tone="${tone(w)}"><div class="in"><div class="lf">${back("#c-"+h(w.cat),"전시로 돌아가기")}<div class="tx"><h1>${h(w.title)}</h1>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p class="d">${h(w.desc)}</p><a class="btn" href="#t-${h(w.id)}">테스트 시작하기</a></div></div>${phone(w)}</div></section>${T.length||ms.length?`<section class="ex g"><div>${ms.length?'<h2>이렇게 나아졌어요</h2>':'<h2>이런 상황이에요</h2>'}${ms.length||!w.sit?'':`<p class="d">${h(w.sit)}</p>`}${w.improve?`<p class="d">${h(w.improve)}</p>`:''}<div class="ms">${ms.map(m=>`<div class="m"><div><h3>${name(m)}</h3>${m.note?`<p>${h(m.note)}</p>`:''}</div><dl>${m.before?`<div><dt>기존</dt><dd>${val(m,m.before)}</dd></div>`:''}<div><dt>${m.before?'개선':'결과'}</dt><dd class="a">${val(m,m.after)}</dd></div></dl></div>`).join('')}</div></div><div>${w.sit&&ms.length?`<p class="sit">${h(w.sit)}</p>`:''}<ol class="mi" aria-label="미션">${T.map((t,i)=>`<li><span>${i+1}</span><div><h3>${h(t.text)}</h3>${t.desc?`<p>${h(t.desc)}</p>`:''}</div></li>`).join('')}</ol></div></section>`:''}`};
+const work=w=>{const T=tasksOf(w),ms=(w.metrics||[]).filter(m=>m.label||m.after);app.innerHTML=`<section class="work g" data-tone="${tone(w)}"><div class="in"><div class="lf">${back("#c-"+h(w.cat),"전시로 돌아가기")}<div class="tx"><h1>${h(w.title)}</h1>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p class="d">${h(w.desc)}</p><div class="bt"><a class="btn" href="#t-${h(w.id)}">테스트 시작하기</a>${w.author?`<button class="btn o" data-act="mail" data-id="${h(w.id)}">테스트 결과 다운받기</button>`:""}</div></div></div>${phone(w)}</div></section>${T.length||ms.length?`<section class="ex g"><div>${ms.length?'<h2>이렇게 나아졌어요</h2>':'<h2>이런 상황이에요</h2>'}${ms.length||!w.sit?'':`<p class="d">${h(w.sit)}</p>`}${w.improve?`<p class="d">${h(w.improve)}</p>`:''}<div class="ms">${ms.map(m=>`<div class="m"><div><h3>${name(m)}</h3>${m.note?`<p>${h(m.note)}</p>`:''}</div><dl>${m.before?`<div><dt>기존</dt><dd>${val(m,m.before)}</dd></div>`:''}<div><dt>${m.before?'개선':'결과'}</dt><dd class="a">${val(m,m.after)}</dd></div></dl></div>`).join('')}</div></div><div>${w.sit&&ms.length?`<p class="sit">${h(w.sit)}</p>`:''}<ol class="mi" aria-label="미션">${T.map((t,i)=>`<li><span>${i+1}</span><div><h3>${h(t.text)}</h3>${t.desc?`<p>${h(t.desc)}</p>`:''}</div></li>`).join('')}</ol></div></section>`:''}`};
 const back=(u,t)=>`<a class="back" href="${u}" aria-label="${t}" title="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5.5 4.5 12l6.5 6.5"/></svg></a>`;
 const tasksOf=w=>(w.tasks||[]).filter(t=>t.text).slice(0,4);
 const test=w=>{const T=tasksOf(w);if(run?.id!==w.id)run={id:w.id,i:0,res:[],taps:0,t0:0,got:{},sw:0,app:'',acc:null,ans:[]};
@@ -211,9 +214,9 @@ const touch=()=>{touched=Date.now();if(warned){warned=false;$('#toast').hidden=t
 for(const e of['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(e,touch,{capture:true,passive:true});
 addEventListener('message',e=>{const d=e.data;if(d?.uxshow&&e.source===$('#proto')?.contentWindow&&(d.uxshow==='tap'||Array.isArray(d.s)&&d.s.some(s=>s?.[0]==='@')))touch()});
 const fresh=()=>!location.hash.replace('#','')&&!finding()&&scrollY<4&&!Object.values(left).some(x=>x>4);
-const reset=()=>{const R=run,w=R&&W(R.id);if(R?.at&&w&&R.i>=0&&!R.hold)R.t0+=Date.now()-touched;
+const reset=()=>{if(dlg.open)dlg.close();dlg.innerHTML='';const R=run,w=R&&W(R.id);if(R?.at&&w&&R.i>=0&&!R.hold)R.t0+=Date.now()-touched;
  touch();left={};$$('.rail').forEach(r=>{r.onscroll=null});if(location.hash)history.replaceState(null,'',location.pathname+location.search);route(true)};
-setInterval(()=>{if(editing||canEdit||dlg.open)return;const s=(Date.now()-touched)/1000;if(s<IDLE-WARN||fresh())return;if(s>=IDLE)return reset();if(!warned){warned=true;say('곧 첫 화면으로 돌아가요. 계속하려면 화면을 눌러 주세요');clearTimeout(say.t)}},1000);
+setInterval(()=>{if(editing||canEdit)return;const s=(Date.now()-touched)/1000;if(s<IDLE-WARN||fresh())return;if(s>=IDLE)return reset();if(!warned){warned=true;say('곧 첫 화면으로 돌아가요. 계속하려면 화면을 눌러 주세요');clearTimeout(say.t)}},1000);
 const HEAD=['기록 번호','시각','작품','만든 사람','구분','단계','내용','결과','걸린 시간(초)','누른 횟수','앱 전환 횟수','정확도(%)','점수','만점'];
 const when=s=>new Date(s).toLocaleString('sv-SE');
 /* 전시를 만든 사람이 이 기기에서 자동 저장을 켰을 때만 동작. 사람 이름 탭에 저장: 미션을 마치거나 점수를 고를 때마다 한 줄씩. 보낸 줄은 sheetlog에 적어 두 번 보내지 않음 */
@@ -254,6 +257,18 @@ const form=(w,isNew)=>{if(draft?.id!==w.id)draft=JSON.parse(JSON.stringify({auth
  const o=JSON.parse(JSON.stringify(d));delete o.sample;if(o.order==null)o.order=1000+Math.floor(Date.now()/1000)%1e8;o.tasks=o.tasks.filter(t=>t.text);o.metrics=o.metrics.filter(m=>m.label||m.after);$('#save').disabled=true;try{await db.doc('works/'+o.id).set(o);D.works[o.id]=o;draft=null;say('저장했어요');location.hash='c-'+o.cat}catch(x){$('#save').disabled=false;er('저장하지 못했어요. 적은 내용은 그대로 있으니 다시 눌러 주세요.')}}};
 const shrink=async f=>{try{const b=await createImageBitmap(f);if(b.width<=1080)return f;const c=document.createElement('canvas');c.width=1080;c.height=Math.round(b.height*1080/b.width);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/webp',.92))}catch{return f}};
 const ask=(html,cb)=>{dlg.innerHTML=`<form>${html}</form>`;dlg.showModal();$('form',dlg).onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b?.value==='x')return dlg.close();if(!db)return say('저장소에 연결되지 않았어요');b&&(b.disabled=true);try{if(await cb(b?.value)!==false)dlg.close()}catch{say('저장하지 못했어요. 다시 눌러 주세요')}b&&(b.disabled=false)}};
+/* ---------- 결과 메일로 받기: 학번은 시트 쪽(apps-script/mail.gs)에서만 확인하고, 이 사이트에는 명단이 없음 ---------- */
+const mailBox=w=>{dlg.innerHTML=`<form novalidate><h2>테스트 결과 받기</h2><p class="tl">‘${h(w.title)}’을 만든 ${h(w.author)} 님의 학번을 입력하면, 등록된 메일로 지금까지의 결과를 엑셀 파일로 보내 드려요.</p><label for="sid">학번<input id="sid" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8자리 숫자"></label><p class="ms2" role="status"></p><div class="c"><button class="btn s">메일로 받기</button><button type="button" class="btn s o" data-x>닫기</button></div></form>`;
+ const i=$('#sid'),m=$('.ms2',dlg),b=$('.c .btn',dlg),tell=(s,bad)=>{m.textContent=s;m.classList.toggle('bad',!!bad)};$('[data-x]',dlg).onclick=()=>dlg.close();i.oninput=()=>{i.value=i.value.replace(/\D/g,'');tell('')};dlg.showModal();i.focus();
+ $('form',dlg).onsubmit=async e=>{e.preventDefault();if(b.disabled)return;if(!/^\d{8}$/.test(i.value))return tell('학번 8자리를 입력해 주세요',true);if(!GATE)return tell('미리보기에서는 메일을 보내지 않아요. 전시 사이트에서만 보낼 수 있어요.');
+  b.disabled=true;tell('보내는 중이에요');const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),60000);let j=null;try{j=await(await fetch(GATE,{method:'POST',body:JSON.stringify({mail:{id:i.value,author:w.author}}),signal:ab.signal})).json()}catch{}clearTimeout(tm);if(!i.isConnected)return;
+  if(j?.mailed===true){i.value='';i.disabled=true;b.remove();return tell(`${j.to||'등록된 메일'}로 보냈어요. 몇 분 안에 도착해요.`)}
+  b.disabled=false;tell({who:'이 작품을 만든 학생의 학번이 아니에요',none:'아직 쌓인 테스트 결과가 없어요',soon:'방금 보냈어요. 5분 뒤에 다시 받을 수 있어요',many:'잠시 뒤에 다시 시도해 주세요'}[j?.why]||'지금은 보낼 수 없어요. 잠시 뒤에 다시 시도해 주세요',true)}};
+/* ---------- 테스트 중간에 나갈 때 한 번 물어봄. 묻는 동안은 걸린 시간에 넣지 않음 ---------- */
+let sure=false;const midway=()=>!sure&&run?.at&&run.i>=0&&$('#proto');
+document.addEventListener('click',e=>{const a=e.target.closest('.tt .back');if(a&&midway()){e.preventDefault();quit(a.getAttribute('href'))}});
+const quit=to=>{const R=run,s=Date.now();dlg.innerHTML='<form><h2>테스트를 그만할까요?</h2><p class="tl">지금 나가면 이 테스트는 중간에 끝난 것으로 기록되고, 다음에는 처음부터 다시 시작해요.</p><div class="c"><button class="btn s">계속하기</button><button type="button" class="btn s o" data-x>나가기</button></div></form>';
+ let out=false;dlg.onclose=()=>{dlg.onclose=null;if(run===R&&R.i>=0&&!R.hold)R.t0+=Date.now()-s;if(out){sure=true;location.hash=to}};$('form',dlg).onsubmit=e=>{e.preventDefault();dlg.close()};$('[data-x]',dlg).onclick=()=>{out=true;dlg.close()};dlg.showModal()};
 const X='<button class="btn s o" value="x" formnovalidate>취소</button>';
 /* ---------- 검색: 제목과 만든 사람. 초성(ㅂㅅㅇ)과 입력 중인 글자도 찾음 ---------- */
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',JONG=['',...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
@@ -286,7 +301,7 @@ const again=()=>{if(seek)return;const k=location.hash;if(/^#(e|new)-/.test(k)&&$
 const calm=matchMedia('(prefers-reduced-motion:reduce)');let inT;
 const cardOf=i=>$$('.it').find(a=>a.getAttribute('href')==='#w-'+i)?.querySelector('.ph');
 let moving=null;const where=()=>{const m=/^#(w|t)-(.+)$/.exec(decodeURIComponent(location.hash));return m?[m[1],m[2]]:['h','']};
-const glide=()=>{const[k,id]=where(),[k0,id0]=glide.at||['h',''],root=document.documentElement;
+const glide=()=>{if(midway()&&location.hash!=='#t-'+run.id){const to=location.hash||'#';history.pushState(null,'','#t-'+run.id);if(!dlg.open)quit(to);return}sure=false;if(dlg.open)dlg.close();const[k,id]=where(),[k0,id0]=glide.at||['h',''],root=document.documentElement;
  if(calm.matches||/^#(e|new)-/.test(location.hash))return route(true);
  const go=k==='t'?'test':k0==='t'?'back':'',from=go?null:k==='w'?cardOf(id):k0==='w'?$('.work .ph'):null;clearTimeout(inT);root.classList.remove('enter');
  const swap=()=>{if(k==='w'&&!go){root.classList.add('enter');inT=setTimeout(()=>root.classList.remove('enter'),1300)}route(true)};
@@ -299,7 +314,7 @@ const glide=()=>{const[k,id]=where(),[k0,id0]=glide.at||['h',''],root=document.d
  const v=document.startViewTransition(()=>{untag();swap();if(go)mark();else if(from)tag(k==='w'?$('.work .ph'):cardOf(id0),'phone')});
  v.ready.catch(()=>{});v.updateCallbackDone.catch(()=>{});v.finished.catch(()=>{}).then(()=>{untag();if(moving===mine){moving=null;root.dataset.go=''}done()})};
 addEventListener('hashchange',glide);
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,w=run&&W(run.id);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,w=run&&W(run.id);if(a==='mail'){const x=W(id);if(x)mailBox(x);return}
  if(a==='step'&&!run.hold&&+b.dataset.i!==run.i){if(run.i>=0&&run.at&&!run.res[run.i])run.res[run.i]={ok:false,sec:+((Date.now()-run.t0)/1000).toFixed(1),taps:run.taps,...(w.apps?{apps:run.sw}:{})};goStep(w,+b.dataset.i);keepRun(w,run)}
  if(a==='score'){const q=w?.ask?.[run.ans.length];if(q){run.ans=[...run.ans,{q:q[0],v:+b.dataset.v,max:q[1],t:new Date().toISOString()}];keepRun(w,run);panel(w)}}
  if(a==='again'){if(run?.at){run.left=true;keepRun(w,run)}run=null;test(W(location.hash.slice(3)));scrollTo(0,0)}
