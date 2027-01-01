@@ -6,9 +6,9 @@
 <title>UX Design 최종 전시</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light;--bg:#f3f1ec;--ink:#2b2d37;--soft:#5b5d68;--line:#3c3e4a;--bad:#9c3328}
-[data-tone]{background:var(--bg);color:var(--ink);--soft:#40424d}
-[data-tone="0"]{--bg:#3c3e4a;--ink:#f3f1ec;--soft:#cbccd0;--line:#f3f1ec}[data-tone="1"]{--bg:#b6b8ab}[data-tone="2"]{--bg:#9fa3ad;--soft:#30323c}
+:root{color-scheme:light;--bg:#f3f1ec;--ink:#121319;--soft:#454752;--line:#121319;--bad:#9c3328}
+[data-tone]{background:var(--bg);color:var(--ink);--soft:#2c2e38}
+[data-tone="0"]{--bg:#3c3e4a;--ink:#fff;--soft:#dcdde0;--line:#fff}[data-tone="1"]{--bg:#b6b8ab}[data-tone="2"]{--bg:#9fa3ad;--soft:#20222a}
 [data-tone="3"]{--bg:#cdc2b4}[data-tone="4"]{--bg:#e0dfd2}[data-tone="5"]{--bg:#c6ccd1}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
@@ -24,14 +24,19 @@ a{color:inherit}button,input,textarea,select{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-header{display:flex;align-items:center;gap:4px 24px;padding-block:10px;flex-wrap:wrap}
+header{background:#1e2028;color:#f3f1ec;--ink:#f3f1ec;display:flex;align-items:center;gap:4px 24px;padding-block:10px;flex-wrap:wrap}
 header>a{font-weight:700;font-size:18px;letter-spacing:-.02em;text-decoration:none;margin-right:auto;min-height:44px;display:flex;align-items:center}
 header nav{display:flex;gap:20px;align-items:center}
 .note{padding-block:10px;font-size:14px;color:var(--soft)}
 /* phone */
-.ph{container-type:inline-size;position:relative;width:100%;aspect-ratio:9/19.3;flex:none}
-.fr{position:absolute;inset:0;border-radius:14.5cqw;background:#17181d;padding:2.6cqw;box-shadow:0 0 0 .5cqw #5a5c68,0 5cqw 9cqw -4cqw #1a1b2466}
-.sc{position:relative;height:100%;border-radius:12cqw;overflow:hidden;background:#fff;color:#16181d}
+.ph{container-type:inline-size;position:relative;isolation:isolate;width:100%;aspect-ratio:9/19.3;flex:none}
+/* 금속 테두리 + 검은 베젤 + 옆면 버튼 + 유리 반사 */
+.fr{position:absolute;inset:0;border:1.5cqw solid transparent;border-radius:16cqw;padding:2.3cqw;background:linear-gradient(#050507,#050507) padding-box,linear-gradient(97deg,#6f7279,#eceded 3%,#9a9da3 7%,#55585f 16%,#83868c 50%,#55585f 84%,#9a9da3 93%,#f4f4f4 97%,#6f7279) border-box;box-shadow:0 0 0 .25cqw #2b2d33,inset 0 0 .8cqw .25cqw #3b3d44,0 2cqw 4cqw -1cqw #0005,0 9cqw 14cqw -5cqw #0007}
+.fr::before,.fr::after{content:"";position:absolute;z-index:-1;width:2cqw;border-radius:.7cqw}
+.fr::before{left:-2.6cqw;top:30cqw;height:57cqw;background:linear-gradient(#0000 0 0),linear-gradient(90deg,#3f4147,#b9bbc0 45%,#6c6f76);-webkit-mask:linear-gradient(#000 0 13%,#0000 13% 26%,#000 26% 59%,#0000 59% 66%,#000 66%);mask:linear-gradient(#000 0 13%,#0000 13% 26%,#000 26% 59%,#0000 59% 66%,#000 66%)}
+.fr::after{right:-2.6cqw;top:50cqw;height:31cqw;background:linear-gradient(270deg,#3f4147,#b9bbc0 45%,#6c6f76)}
+.sc{position:relative;height:100%;border-radius:12.4cqw;overflow:hidden;background:#fff;color:#16181d}
+.fr .sc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,#ffffff24,#ffffff0d 24%,#fff0 24.4%);box-shadow:inset 0 0 0 .3cqw #0006}
 .sc>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .ui{height:100%;display:grid;place-content:center;text-align:center;background:#e0dfd2;font-size:7cqw;font-weight:700;line-height:1.4}
 .dot{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#e0218acc;border:2px solid #fff;pointer-events:none}.dot.d{width:14px;height:14px;margin:-7px;background:#e0218a99;border-width:1px}
@@ -68,7 +73,7 @@ header nav{display:flex;gap:20px;align-items:center}
 .ms1{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}.ms1 h2{flex:1 1 340px;font-size:clamp(21px,2vw,28px);line-height:1.3;letter-spacing:-.025em}.bt2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar>.hint{margin-top:8px}.nt{padding-block:0 12px}
 .stp{display:flex;gap:12px;list-style:none;margin:0;padding:0}.stp li{display:contents}.stp button{width:40px;height:40px;padding:0;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:inherit;font-weight:650;font-size:16px;color:var(--ink);background:none;cursor:pointer;transition:background .25s,color .25s}.stp .dn button{background:var(--ink);color:var(--bg)}.stp .nw button{outline:3px solid var(--ink);outline-offset:3px}.stp .dn svg{animation:ck .3s ease-out}@keyframes ck{from{transform:scale(.3)}}@media(prefers-reduced-motion:reduce){.stp .dn svg{animation:none}}.sc{display:flex;gap:8px;flex-wrap:wrap}.sc button{min-width:44px;height:44px;padding:0 12px;border:1.5px solid var(--ink);border-radius:22px;background:none;color:var(--ink);font:inherit;font-weight:650;font-size:16px;cursor:pointer}.sc button:hover,.sc button:focus-visible{background:var(--ink);color:var(--bg)}.scl{margin:0;font-size:14px}
 .vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.stage{overflow:hidden;overflow:clip}.stage iframe{display:block;width:100%;height:100%;border:0;background:#fff;transform-origin:0 0}.nop{background:#f3f1ec;color:#2b2d37;display:flex;flex-wrap:wrap;gap:32px 64px;align-items:center;justify-content:center;padding:56px 5vw}.nop .ph{width:240px}.nop h2{font-size:32px}.nop p{margin:14px 0 24px;max-width:24em}
+.stage{overflow:hidden;overflow:clip}.stage iframe{display:block;width:100%;height:100%;border:0;background:#fff;transform-origin:0 0}.nop{background:#f3f1ec;color:#121319;display:flex;flex-wrap:wrap;gap:32px 64px;align-items:center;justify-content:center;padding:56px 5vw}.nop .ph{width:240px}.nop h2{font-size:32px}.nop p{margin:14px 0 24px;max-width:24em}
 .tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;list-style:none;margin:0;padding:0}.tk li{border-top:2px solid var(--line);padding-top:10px}.tk h3{display:flex;gap:10px}
 .warn{color:var(--bad);font-weight:600}
 @media(max-width:760px){.ex{grid-template-columns:minmax(0,1fr)}}
