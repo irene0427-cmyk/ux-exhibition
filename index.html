@@ -101,7 +101,7 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let db,assets,downloads,canEdit=false,canWrite=null,editing=false,results=[],run=null,draft=null,tick,left={};
 let D={works:{},cats:{},site:{}};try{D=JSON.parse(localStorage.getItem('uxshow'))||D}catch{}
 const cats=()=>{const m={};CATS.forEach((c,i)=>m[c.id]={order:i,...c});Object.assign(m,D.cats);return Object.values(m).filter(c=>!c.gone).sort((a,b)=>(a.order??99)-(b.order??99))};
-const works=()=>{const m={};BASE.forEach(w=>m[w.id]=w);Object.assign(m,D.works);return Object.values(m).filter(w=>!w.gone).sort((a,b)=>(a.order??1e9)-(b.order??1e9)||(a.id<b.id?-1:1))};
+const works=()=>{const m={};BASE.forEach(w=>m[w.id]=w);Object.assign(m,D.works);return Object.values(m).filter(w=>!w.gone).sort((a,b)=>(a.author||'').localeCompare(b.author||'','ko')||(a.id<b.id?-1:1))};
 const W=id=>works().find(w=>w.id===id),tone=w=>(cats().find(c=>c.id===w.cat)?.tone??5)%6;
 const okId=s=>/^[\w-]{6,}$/.test(s||''),src=(w,img)=>okId(img)?'/_blob/'+img:okId(w.img)?'/_blob/'+w.img:/^c\/\d+\.webp$/.test(w.cover||'')?w.cover:'',shot=(w,img)=>src(w,img)?`<img src="${h(src(w,img))}" alt="${h(w.title)} 앱 화면" loading="lazy">`:'<div class="ui">앱 화면을<br>올려 주세요</div>';
 const pf=w=>/^p\/\d+\.html$/.test(w.file||'')?w.file:'';
