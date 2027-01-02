@@ -108,7 +108,7 @@ button:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
 /* 터치 커서 */
 #cur{position:fixed;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 3px 12px rgba(0,0,0,.25);pointer-events:none;z-index:9999;display:none;transition:transform .12s,background .12s}
 #cur.press{transform:scale(.82);background:rgba(255,255,255,.3)}
-@media(pointer:fine){#phone,#phone *{cursor:none!important}#cur.show{display:block}}
+@media(pointer:fine){#cur.show{display:block}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
