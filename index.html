@@ -76,11 +76,11 @@ header>a{font-weight:400;font-size:20px;letter-spacing:-.02em;text-decoration:no
 @media(min-width:1180px){
 main:has(.toc){--side:max(16px,calc(var(--vw)*.03),calc((var(--vw) - 1320px)/2));--toc:250px;--vw:calc(100vw - var(--toc))}
 main:has(.toc)>.g{padding-inline:calc(var(--toc) + var(--side)) var(--side)}
-/* 높이 0으로 흐름에서 빠져 있고, 화면 위에 붙어 따라옴. 위치는 카테고리 제목 윗선에 맞춤 */
-main:has(.toc)>.toc{display:block;position:sticky;top:50vh;height:0;z-index:2;width:calc(var(--toc) - 64px);margin-left:40px}
+/* 높이 0으로 흐름에서 빠져 있고, 화면 위에 붙어 따라옴. 맨 위로 올렸을 때 첫 줄 휴대폰의 윗선에 맞춤(--at) */
+main:has(.toc)>.toc{display:block;position:sticky;top:var(--at,50vh);height:0;z-index:2;width:calc(var(--toc) - 64px);margin-left:40px}
 /* 같은 목차를 검은 글자와 흰 글자로 겹쳐 두고, 뒤 배경이 어두운 곳에서는 흰 글자만 보이게 잘라 냄 */
-.toc .pan{transform:translateY(-50%);color:var(--ink);--ink:#111}.toc .wh{position:absolute;inset:0 0 auto;--ink:#fff}
-.toc p{margin:0 0 12px;font-size:11px;letter-spacing:.04em;color:var(--ink);opacity:.45;font-weight:500}
+.toc .pan{color:var(--ink);--ink:#111}.toc .wh{position:absolute;inset:0 0 auto;--ink:#fff}
+.toc p{margin:-1px 0 12px;font-size:11px;line-height:1;letter-spacing:.04em;color:var(--ink);opacity:.45;font-weight:500}
 .toc ul{list-style:none;margin:0;padding:0;position:relative;counter-reset:n}
 .toc li{counter-increment:n}
 .toc a{display:grid;grid-template-columns:24px 1fr;align-items:baseline;padding:6px 0;font-size:13px;line-height:1.3;color:var(--ink);opacity:.42;text-decoration:none;font-weight:400;transition:opacity .35s}
@@ -166,7 +166,7 @@ const home=()=>{const ws=works();
  cats().map(c=>{const l=ws.filter(w=>w.cat===c.id);return `<section class="cat g" id="c-${h(c.id)}" data-tone="${(c.tone|0)%9}"><div class="top"><div><h2>${h(c.name)}</h2>${c.desc?`<p>${h(c.desc)}</p>`:''}</div></div>
  <div class="gr">${l.map(w=>`<a class="it" href="#w-${h(w.id)}">${card(w)}<h3>${h(w.title)}</h3>${w.author?`<p class="by">${h(w.author)}</p>`:''}<p>${h(w.desc)}</p></a>`).join('')}</div></section>`}).join('');
  /* 목차: 누르면 부드럽게 내려가고, 화면에 보이는 카테고리에 표시 */
- const toc=$('.toc');if(toc){const mark=()=>{let on=null;for(const c of $$('.cat'))if(c.getBoundingClientRect().top<=120)on=c.id;else break;if(!on)on=$('.cat')?.id;$$('a',toc).forEach(a=>a.classList.toggle('on','c-'+a.dataset.c===on));$$('.pan',toc).forEach(p=>{const a=$('a.on',p),bar=$('.ln',p);if(!a)return;const u=a.closest('ul').getBoundingClientRect(),r=a.getBoundingClientRect();bar.style.setProperty('--y',(r.top-u.top+3)+'px');bar.style.setProperty('--h',(r.height-6)+'px')});
+ const toc=$('.toc');if(toc){const mark=()=>{const f=$('.it');if(f)toc.style.setProperty('--at',Math.round(f.getBoundingClientRect().top+scrollY)+'px');let on=null;for(const c of $$('.cat'))if(c.getBoundingClientRect().top<=120)on=c.id;else break;if(!on)on=$('.cat')?.id;$$('a',toc).forEach(a=>a.classList.toggle('on','c-'+a.dataset.c===on));$$('.pan',toc).forEach(p=>{const a=$('a.on',p),bar=$('.ln',p);if(!a)return;const u=a.closest('ul').getBoundingClientRect(),r=a.getBoundingClientRect();bar.style.setProperty('--y',(r.top-u.top+3)+'px');bar.style.setProperty('--h',(r.height-6)+'px')});
   /* 목차 뒤에 있는 어두운 카테고리의 범위만큼 흰 글자를 보임 */
   const[ink,wh]=$$('.pan',toc),b=ink.getBoundingClientRect(),H=b.height;if(!H)return;let s=H,e=0;for(const c of $$('.cat'))if(/^[04]$/.test(c.dataset.tone)){const q=c.getBoundingClientRect(),x=Math.max(0,q.top-b.top),y=Math.min(H,q.bottom-b.top);if(y>x){s=Math.min(s,x);e=Math.max(e,y)}}
   const cut=(x,y)=>`inset(${x}px -20px ${y}px -20px)`;wh.style.clipPath=e>s?cut(s,H-e):'inset(50%)';ink.style.clipPath=e>s?(s>0?cut(0,H-s):e<H?cut(e,0):'inset(50%)'):'none'};
